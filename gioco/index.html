@@ -212,6 +212,8 @@
   .read .cnt{ font-size:34px; line-height:1; min-width:46px; text-align:center; }
   .read .lbl{ flex:1; font-size:14px; color:var(--muted); }
   .read button{ height:48px; padding:0 16px; border-radius:10px; font-weight:800; background:var(--accent); color:var(--accent-ink); }
+  .read.back{ gap:8px; }
+  .read.back button{ padding:0 12px; }
   .read button.minus{ width:48px; padding:0; background:var(--surface); color:var(--ink); border:1px solid var(--line); }
   .read button[disabled]{ opacity:.45; }
   /* niente scorrimento laterale: le colonne della griglia possono restringersi */
@@ -253,7 +255,6 @@ const MONTHS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov
 
 const BASE = [
   { id:'faccia', t:'Faccia a faccia', s:'Parli, sorridi, fai una pausa e aspetti la sua risposta' },
-  { id:'tappeto', t:'Tappetone sulla schiena', s:'Braccia e gambe libere, senza contenerlo' },
   { id:'voce', t:'Lettura o canto', s:'Anche 5 minuti, con la voce che cambia tono' },
   { id:'aria', t:'Aria aperta', s:'Passeggiata, luce e suoni nuovi' },
   { id:'lato', t:'Lato cambiato', s:'Biberon, lettino e da che parte gli parli' },
@@ -492,6 +493,8 @@ function addTummy(min){
   if(min>0 && r.t>=goal && r.t-min<goal) toast('Obiettivo di oggi raggiunto');
 }
 function toggleBase(k){ const id=iso(V.date), r=rec(id); r.b[k]=!r.b[k]; touchDay(id); buzz(); render(); }
+const BACK_REF=50; /* minuti di gioco libero supino nella combinazione migliore degli studi (Carson 2025) */
+function addBack(n){ const id=iso(V.date), r=rec(id); r.sup=Math.max(0,(r.sup||0)+n); touchDay(id); buzz(); render(); }
 function addRead(n){ const id=iso(V.date), r=rec(id); r.l=Math.max(0,(r.l||0)+n); touchDay(id); buzz(); render(); }
 function curAct(d){ const di=dayIndex(d), p=phaseFor(di), r=rec(iso(d)); return p.acts[r.x==null ? (di%p.acts.length) : (r.x % p.acts.length)]; }
 /* storico: r.done è l'elenco dei titoli delle attività in più fatte quel giorno; r.xd resta come "almeno una" */
@@ -550,6 +553,14 @@ function render(){
       <p class="hint">Sveglio, sorvegliato, almeno 20–30 minuti dopo la poppata (meglio dopo il cambio o al risveglio). Poche sessioni brevi valgono più di una lunga. Anche sul tuo petto conta.</p>
     </div></section>`;
 
+    h+=`<section><h2>Gioco libero sulla schiena</h2><div class="read back">
+      <div class="cnt">${r.sup||0}</div>
+      <div class="lbl">min oggi<br>riferimento ${BACK_REF}</div>
+      <button onclick="addBack(5)" ${future?'disabled':''}>+5</button>
+      <button onclick="addBack(10)" ${future?'disabled':''}>+10</button>
+      <button class="minus" onclick="addBack(-5)" ${future||!(r.sup)?'disabled':''} aria-label="Togli cinque minuti">−</button>
+    </div>
+    <p class="small muted" style="margin-top:10px">Sveglio, a pancia in su, braccia e gambe libere, senza sdraietta né palestrina che lo tenga fermo.</p></section>`;
     h+=`<section><h2>Lettura prima della nanna</h2><div class="read">
       <div class="cnt">${r.l||0}</div>
       <div class="lbl">${(r.l||0)===1?'lettura oggi':'letture oggi'}<br>pisolini e sera</div>
@@ -608,9 +619,9 @@ function render(){
     </div></div></section>`;
     h+=`<section><h2>Giorno per giorno</h2><div class="recap">`;
     days.slice().reverse().filter(d=>d<=today() && d>=START).forEach(d=>{ const rr=S.days[iso(d)]||{}; const g=phaseFor(dayIndex(d)).goal;
-      const c=Object.values(rr.b||{}).filter(Boolean).length; const done=Array.isArray(rr.done)?rr.done:[];
-      const empty=!(rr.t||rr.l||c||done.length||rr.xd||rr.n);
-      h+=`<div class="day"><div class="dh"><b>${fmtDate(d)}</b><span>${empty?'niente segnato':`${rr.t||0}/${g} min · ${rr.l||0} ${(rr.l||0)===1?'lettura':'letture'} · ${c}/${BASE.length} base`}</span></div>`;
+      const c=BASE.filter(x=>(rr.b||{})[x.id]).length; const done=Array.isArray(rr.done)?rr.done:[];
+      const empty=!(rr.t||rr.sup||rr.l||c||done.length||rr.xd||rr.n);
+      h+=`<div class="day"><div class="dh"><b>${fmtDate(d)}</b><span>${empty?'niente segnato':`pancia ${rr.t||0}/${g} min · schiena ${rr.sup||0} min · ${rr.l||0} ${(rr.l||0)===1?'lettura':'letture'} · ${c}/${BASE.length} base`}</span></div>`;
       if(done.length) h+=`<ul>${done.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
       else if(rr.xd) h+=`<ul><li>Un'attività in più</li></ul>`;
       if(rr.n) h+=`<p class="note">${esc(rr.n)}</p>`;
