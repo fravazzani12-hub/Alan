@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Giochiamo">
+<title>Alan — oggi giochiamo</title>
+<meta name="theme-color" content="#1670D2">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EEF4FA; --surface:rgba(255,255,255,.58); --ink:#16222E; --muted:#4B5B6B; --line:rgba(22,112,210,.20);
+    --accent:#1670D2; --accent-ink:#FFFFFF; --accent-soft:rgba(22,112,210,.13);
+    --fill:#D9A62A; --track:rgba(31,42,42,.10); --ok:#2E8B57; --warn:#B4532F;
+    --glow:rgba(22,112,210,.30); --solid:#F6FAFE;
+    --nebula:radial-gradient(60% 45% at 15% 8%, rgba(90,170,255,.40), transparent 70%), radial-gradient(55% 40% at 90% 22%, rgba(150,140,220,.26), transparent 70%), radial-gradient(70% 50% at 70% 95%, rgba(22,112,210,.24), transparent 70%), radial-gradient(45% 35% at 8% 72%, rgba(217,166,42,.14), transparent 70%);
+    box-sizing:border-box;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#121817; --surface:#1B2423; --ink:#E6EDEB; --muted:#98A8A4; --line:#2B3936;
+      --accent:#5CC0C8; --accent-ink:#0F1B1C; --accent-soft:#1E3335;
+      --fill:#E0B23A; --track:#2A3634; --ok:#5FBF8A; --warn:#E0855F;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#121817; --surface:#1B2423; --ink:#E6EDEB; --muted:#98A8A4; --line:#2B3936;
+    --accent:#5CC0C8; --accent-ink:#0F1B1C; --accent-soft:#1E3335;
+    --fill:#E0B23A; --track:#2A3634; --ok:#5FBF8A; --warn:#E0855F;
+  }
+  html{ scroll-padding-top:env(safe-area-inset-top,0px); height:100%; }
+  *,*::before,*::after{ box-sizing:inherit; }
+  body{
+    margin:0; height:100%; background:var(--bg); color:var(--ink);
+    font-family:"Quicksand",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-size:17px; line-height:1.45; font-weight:500;
+    -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent;
+  }
+  main{ max-width:480px; margin:0 auto; padding:14px 18px 96px; }
+  h1,h2,h3{ margin:0; line-height:1.15; }
+  h1{ font-size:30px; font-weight:800; letter-spacing:-.01em; }
+  h2{ font-size:20px; font-weight:800; margin-bottom:10px; }
+  h3{ font-size:17px; font-weight:800; }
+  p{ margin:0 0 10px; }
+  .muted{ color:var(--muted); }
+  .small{ font-size:14px; }
+  button{ font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+  button:focus-visible,[tabindex]:focus-visible,textarea:focus-visible{ outline:3px solid var(--accent); outline-offset:2px; }
+
+  /* top bar: date navigation */
+  .topbar{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:14px; }
+  .topbar .nav{ width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-size:22px; font-weight:800; background:var(--surface); border:1px solid var(--line); }
+  .topbar .nav[disabled]{ opacity:.35; }
+  .topbar .date{ flex:1; text-align:center; font-weight:800; }
+  .topbar .date .d{ font-size:18px; }
+  .topbar .date .chip{ display:inline-block; margin-top:2px; font-size:13px; padding:2px 10px; border-radius:999px; background:var(--accent); color:var(--accent-ink); font-weight:800; }
+  .topbar .date .chip.ghost{ background:var(--surface); color:var(--accent); border:1px solid var(--line); }
+
+  /* hero: age + phase */
+  .hero{ margin:6px 0 22px; }
+  .hero .phase{ color:var(--accent); font-weight:800; margin-top:4px; }
+  .sync{ display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--muted); margin-top:6px; }
+  .sync i{ width:8px; height:8px; border-radius:50%; background:var(--muted); display:inline-block; }
+  .sync.cloud i{ background:var(--ok); }
+
+  section{ margin-bottom:26px; }
+
+  /* tummy time: the one bold element */
+  .tummy{ background:var(--surface); border-radius:22px; padding:18px 18px 16px; border:1px solid var(--line); }
+  .tummy .head{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+  .tummy .big{ font-size:48px; font-weight:800; line-height:1; letter-spacing:-.02em; }
+  .tummy .big small{ font-size:20px; font-weight:800; color:var(--muted); letter-spacing:0; }
+  .tummy .goal{ text-align:right; font-size:14px; color:var(--muted); }
+  .bar{ height:16px; border-radius:999px; background:var(--track); margin:14px 0 14px; overflow:hidden; }
+  .bar div{ height:100%; width:0; background:var(--fill); border-radius:999px; transition:width .35s ease; }
+  .bar.done div{ background:var(--ok); }
+  .adders{ display:grid; grid-template-columns:1fr 1fr 1fr 56px; gap:8px; }
+  .adders button{ height:52px; border-radius:14px; font-weight:800; font-size:18px; background:var(--accent); color:var(--accent-ink); }
+  .adders button.minus{ background:var(--surface); color:var(--ink); border:1px solid var(--line); }
+  .adders button:active{ transform:scale(.97); }
+  .adders button[disabled]{ opacity:.45; }
+  .tummy .hint{ margin:10px 0 0; font-size:14px; color:var(--muted); }
+
+  /* base checklist */
+  .list{ display:flex; flex-direction:column; gap:8px; }
+  .item{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; min-height:56px; }
+  .item .box{ width:26px; height:26px; flex:none; border-radius:9px; border:2px solid var(--line); display:grid; place-items:center; font-size:16px; color:var(--accent-ink); }
+  .item.on .box{ background:var(--ok); border-color:var(--ok); }
+  .item.on .t{ text-decoration:line-through; color:var(--muted); }
+  .item .t{ font-weight:700; }
+  .item .s{ font-size:13px; color:var(--muted); display:block; font-weight:500; }
+  .item[disabled]{ opacity:.55; }
+
+  /* extra activity */
+  .extra{ background:var(--accent-soft); border-radius:22px; padding:18px; }
+  .extra h3{ font-size:19px; margin-bottom:6px; }
+  .extra .why{ font-size:14px; color:var(--muted); margin-top:8px; }
+  .extra .acts{ display:flex; gap:8px; margin-top:14px; }
+  .extra .acts button{ flex:1; height:48px; border-radius:14px; font-weight:800; }
+  .extra .acts .do{ background:var(--accent); color:var(--accent-ink); }
+  .extra .acts .do.on{ background:var(--ok); color:#fff; }
+  .extra .acts .swap{ background:var(--surface); border:1px solid var(--line); }
+
+  textarea{ width:100%; min-height:88px; resize:vertical; font:inherit; font-size:16px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:16px; padding:12px 14px; }
+  textarea::placeholder{ color:var(--muted); }
+
+  /* milestones */
+  .ms-group{ margin-bottom:18px; }
+  .ms-group h3{ margin-bottom:8px; }
+  .ms{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:11px 0; border-bottom:1px solid var(--line); }
+  .ms .box{ width:24px; height:24px; flex:none; border-radius:50%; border:2px solid var(--line); display:grid; place-items:center; font-size:14px; color:#fff; }
+  .ms.on .box{ background:var(--ok); border-color:var(--ok); }
+  .ms .t{ flex:1; font-weight:700; }
+  .ms .when{ font-size:13px; color:var(--muted); white-space:nowrap; }
+  .ms .t .r{ display:block; font-size:13px; color:var(--muted); font-weight:500; }
+  .ask{ display:flex; align-items:center; gap:8px; padding:8px 0 10px 36px; font-size:14px; border-bottom:1px solid var(--line); }
+  .ask span{ flex:1; color:var(--muted); }
+  .ask button{ height:36px; padding:0 12px; border-radius:10px; font-weight:800; background:var(--surface); border:1px solid var(--line); }
+  .ask button:first-of-type{ background:var(--warn); color:#fff; border-color:var(--warn); }
+
+  /* week */
+  .week{ background:var(--surface); border:1px solid var(--line); border-radius:22px; padding:16px 16px 10px; }
+  .wk{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; align-items:end; height:140px; }
+  .wk .col{ display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; gap:6px; }
+  .wk .col .b{ width:100%; max-width:34px; background:var(--track); border-radius:8px 8px 4px 4px; position:relative; height:100px; overflow:hidden; }
+  .wk .col .b i{ position:absolute; left:0; right:0; bottom:0; background:var(--fill); height:0; }
+  .wk .col.ok .b i{ background:var(--ok); }
+  .wk .col.today .b{ outline:2px solid var(--accent); outline-offset:1px; }
+  .wk .col .l{ font-size:12px; color:var(--muted); font-weight:700; }
+  .wk .col .m{ font-size:12px; font-weight:800; }
+  .dots{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px; }
+  .dots span{ text-align:center; font-size:12px; color:var(--muted); }
+  .stats{ display:flex; gap:18px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
+  .stats b{ display:block; font-size:22px; font-weight:800; line-height:1.1; }
+  .stats span{ font-size:13px; color:var(--muted); }
+  .notes-log{ margin-top:14px; }
+  .notes-log .n{ padding:10px 0; border-top:1px solid var(--line); font-size:15px; }
+  .notes-log .n b{ color:var(--muted); font-weight:800; font-size:13px; display:block; }
+
+  /* info */
+  .info ul{ padding-left:20px; margin:0 0 10px; }
+  .info li{ margin-bottom:6px; }
+  .flag{ border-left:4px solid var(--warn); padding-left:12px; }
+  .phases{ display:flex; flex-direction:column; gap:6px; }
+  .phases div{ display:flex; justify-content:space-between; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); }
+  .phases div.now{ color:var(--accent); font-weight:800; }
+  .phases span{ font-size:14px; color:var(--muted); white-space:nowrap; }
+
+  /* tabs */
+  nav.tabs{ position:fixed; left:0; right:0; bottom:0; background:var(--surface); border-top:1px solid var(--line); padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px)); display:flex; justify-content:center; }
+  nav.tabs .in{ width:100%; max-width:480px; display:grid; grid-template-columns:repeat(4,1fr); }
+  nav.tabs button{ height:52px; border-radius:14px; font-weight:800; font-size:14px; color:var(--muted); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; }
+  nav.tabs button span{ font-size:20px; line-height:1; }
+  nav.tabs button.on{ color:var(--accent); background:var(--accent-soft); }
+
+  .toast{ position:fixed; left:50%; bottom:calc(84px + env(safe-area-inset-bottom,0px)); transform:translateX(-50%) translateY(10px); background:var(--ink); color:var(--bg); padding:8px 14px; border-radius:999px; font-size:14px; font-weight:700; opacity:0; pointer-events:none; transition:opacity .2s, transform .2s; }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .hide{ display:none !important; }
+
+  /* tema ghiaccio: griglia tenue, etichette spaziate, numeri grandi */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      color-scheme:dark;
+      --bg:#070D16; --surface:rgba(20,30,44,.55); --ink:#E8F0F8; --muted:#A3B2C2; --line:rgba(108,182,255,.20);
+      --accent:#6CB6FF; --accent-ink:#06182B; --accent-soft:rgba(108,182,255,.15);
+      --fill:#E0B23A; --track:rgba(230,237,235,.12); --ok:#5FBF8A; --warn:#E0855F;
+      --glow:rgba(108,182,255,.35); --solid:#0F1722;
+      --nebula:radial-gradient(1.5px 1.5px at 12% 14%, rgba(255,255,255,.9) 50%, transparent 51%), radial-gradient(1px 1px at 34% 30%, rgba(255,255,255,.7) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 78% 9%, rgba(255,255,255,.8) 50%, transparent 51%), radial-gradient(1px 1px at 62% 46%, rgba(255,255,255,.6) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 22% 62%, rgba(255,255,255,.7) 50%, transparent 51%), radial-gradient(1px 1px at 88% 68%, rgba(255,255,255,.8) 50%, transparent 51%), radial-gradient(1px 1px at 48% 84%, rgba(255,255,255,.6) 50%, transparent 51%), radial-gradient(60% 45% at 15% 8%, rgba(90,170,255,.28), transparent 70%), radial-gradient(55% 40% at 88% 25%, rgba(120,90,200,.26), transparent 70%), radial-gradient(70% 50% at 70% 95%, rgba(22,112,210,.36), transparent 70%), radial-gradient(40% 30% at 8% 70%, rgba(200,90,140,.14), transparent 70%);
+    }
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#070D16; --surface:rgba(20,30,44,.55); --ink:#E8F0F8; --muted:#A3B2C2; --line:rgba(108,182,255,.20);
+    --accent:#6CB6FF; --accent-ink:#06182B; --accent-soft:rgba(108,182,255,.15);
+    --fill:#E0B23A; --track:rgba(230,237,235,.12); --ok:#5FBF8A; --warn:#E0855F;
+    --glow:rgba(108,182,255,.35); --solid:#0F1722;
+    --nebula:radial-gradient(1.5px 1.5px at 12% 14%, rgba(255,255,255,.9) 50%, transparent 51%), radial-gradient(1px 1px at 34% 30%, rgba(255,255,255,.7) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 78% 9%, rgba(255,255,255,.8) 50%, transparent 51%), radial-gradient(1px 1px at 62% 46%, rgba(255,255,255,.6) 50%, transparent 51%), radial-gradient(1.5px 1.5px at 22% 62%, rgba(255,255,255,.7) 50%, transparent 51%), radial-gradient(1px 1px at 88% 68%, rgba(255,255,255,.8) 50%, transparent 51%), radial-gradient(1px 1px at 48% 84%, rgba(255,255,255,.6) 50%, transparent 51%), radial-gradient(60% 45% at 15% 8%, rgba(90,170,255,.28), transparent 70%), radial-gradient(55% 40% at 88% 25%, rgba(120,90,200,.26), transparent 70%), radial-gradient(70% 50% at 70% 95%, rgba(22,112,210,.36), transparent 70%), radial-gradient(40% 30% at 8% 70%, rgba(200,90,140,.14), transparent 70%);
+  }
+  body{
+    background-color:var(--bg);
+    background-image:none;
+    background-size:auto;
+  }
+  h1{ letter-spacing:0; text-wrap:balance; }
+  h2{ font-size:13px; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); font-weight:700; }
+  h1{ font-weight:600; }
+  .topbar .nav{ border-radius:10px; }
+  .topbar .date .chip{ text-transform:uppercase; letter-spacing:.12em; font-size:11px; padding:3px 10px; }
+  .hero .phase{ text-transform:uppercase; letter-spacing:.1em; font-size:13px; }
+  .tummy{ border-radius:14px; border-color:var(--accent); box-shadow:0 10px 30px -14px var(--glow); }
+  .tummy .big, .stats b, .read .cnt{ font-family:inherit; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:0; }
+  .tummy .big{ font-size:44px; }
+  .bar{ height:12px; }
+  .bar div{ box-shadow:0 0 12px var(--glow); }
+  .bar.done div{ background:var(--ok); }
+  .adders button, .extra .acts button{ border-radius:10px; }
+  .item{ border-radius:12px; }
+  .item .box{ border-radius:6px; }
+  .extra, .week{ border-radius:14px; }
+  .extra{ border:1px solid var(--line); }
+  textarea{ border-radius:12px; }
+  nav.tabs{ background:color-mix(in srgb, var(--solid) 68%, transparent); -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
+  nav.tabs button{ border-radius:10px; text-transform:uppercase; letter-spacing:.08em; font-size:11px; }
+  .read{ display:flex; align-items:center; gap:12px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:14px; }
+  .read .cnt{ font-size:34px; line-height:1; min-width:46px; text-align:center; }
+  .read .lbl{ flex:1; font-size:14px; color:var(--muted); }
+  .read button{ height:48px; padding:0 16px; border-radius:10px; font-weight:800; background:var(--accent); color:var(--accent-ink); }
+  .read button.minus{ width:48px; padding:0; background:var(--surface); color:var(--ink); border:1px solid var(--line); }
+  .read button[disabled]{ opacity:.45; }
+  .books{ display:flex; flex-direction:column; }
+  .books div{ padding:9px 0; border-bottom:1px solid var(--line); }
+  .books b{ display:block; }
+  .books span{ font-size:14px; color:var(--muted); }
+
+  /* sfondo nebulosa fisso + superfici in vetro */
+  body::before{ content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background-image:var(--nebula); background-repeat:no-repeat; }
+  .tummy, .item, .extra, .week, .read, textarea, .topbar .nav, .adders button.minus, .extra .acts .swap, .read button.minus{
+    -webkit-backdrop-filter:blur(16px) saturate(140%); backdrop-filter:blur(16px) saturate(140%);
+  }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav class="tabs" aria-label="Sezioni"><div class="in" id="tabs"></div></nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ---------- dati fissi ---------- */
+const BIRTH = new Date(2026, 7, 20); // 20 agosto 2026
+const START = new Date(2026, 11, 27); // il piano parte da qui
+const DAYS = ['dom','lun','mar','mer','gio','ven','sab'];
+const MONTHS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
+
+const BASE = [
+  { id:'faccia', t:'Faccia a faccia', s:'Parli, sorridi, fai una pausa e aspetti la sua risposta' },
+  { id:'tappeto', t:'Tappetone sulla schiena', s:'Braccia e gambe libere, senza contenerlo' },
+  { id:'voce', t:'Lettura o canto', s:'Anche 5 minuti, con la voce che cambia tono' },
+  { id:'aria', t:'Aria aperta', s:'Passeggiata, luce e suoni nuovi' },
+  { id:'lato', t:'Lato cambiato', s:'Biberon, lettino e da che parte gli parli' },
+];
+
+const PHASES = [
+  { min:0, max:62, name:'Volti e contrasti', goal:15,
+    intro:'Alan vede nitido a 20–30 cm: il tuo viso è il gioco più interessante che ha. In questa fase cerchiamo il sorriso sociale e i primi "dialoghi" di suoni.',
+    expect:['Sorride quando gli parli (sorriso sociale, 6–8 settimane)','Ti guarda in faccia e segue il tuo viso che si sposta','Suoni diversi dal pianto, gorgoglii','A pancia in giù solleva la testa per qualche secondo'],
+    acts:[
+      { t:'Il viso che si sposta', h:'A 20–30 cm dal suo viso, spostati lentamente da destra a sinistra. Fermati quando ti perde, riprendi da dove ti aveva.', w:'Allena l\'inseguimento visivo con lo stimolo che preferisce.' },
+      { t:'Immagine ad alto contrasto', h:'Bianco e nero a 20–30 cm, ferma per 20–30 secondi, poi spostala piano di lato.', w:'A quest\'età il contrasto è ciò che vede meglio.' },
+      { t:'Tummy time sul tuo petto', h:'Tu semi-sdraiata, lui a pancia in giù sul petto, parlagli: alzerà la testa per guardarti. Conta anche come tummy time.', w:'Il modo più facile per far piacere il tummy time.' },
+      { t:'Dialogo di suoni', h:'Fai "aaah", "oooh", poi pausa di 5–10 secondi e aspetta. Se risponde, imita il suo suono.', w:'La pausa è la parte importante: impara i turni.' },
+      { t:'Scalciare libero', h:'Sulla schiena, senza calzine o pantaloni stretti, lascialo muovere braccia e gambe senza intervenire.', w:'Il movimento spontaneo costruisce il controllo del corpo.' },
+      { t:'La stessa canzoncina', h:'Scegli una canzone e cantala ogni giorno, col viso vicino, cambiando tono e velocità.', w:'La ripetizione gli fa riconoscere il ritmo e la voce.' },
+      { t:'Massaggino dopo il cambio', h:'Gambe e piedini, con movimenti lenti e pressione leggera, nominando le parti del corpo.', w:'Tocco e voce insieme: calma e contatto.' },
+      { t:'Libricino in bianco e nero', h:'Una pagina alla volta, a 20–30 cm, lascialo guardare finché gli interessa.', w:'Prima esperienza di "lettura" condivisa.' },
+    ]},
+  { min:63, max:83, name:'Testa e sguardo', goal:20,
+    intro:'Il collo si rinforza e lo sguardo attraversa il centro: oggetti che si muovono, specchio e voce da un lato. Il tummy time cresce di minuti.',
+    expect:['A pancia in giù tiene la testa a 45° per più secondi','Segue un oggetto da un lato all\'altro passando dal centro','Risponde con vocalizzi quando gli parli','Scopre le proprie mani e le guarda'],
+    acts:[
+      { t:'Inseguimento completo', h:'Un oggetto colorato (rosso funziona bene) da sinistra a destra attraversando il centro, poi dall\'alto in basso. Lento.', w:'Attraversare la linea mediana è il passo nuovo di questa fase.' },
+      { t:'Tummy time con un gioco davanti', h:'Gioco a 20–30 cm davanti a lui, poi alzalo piano di qualche centimetro per fargli sollevare la testa.', w:'Dà un motivo per alzare la testa.' },
+      { t:'Asciugamano sotto il petto', h:'Piccolo asciugamano arrotolato sotto il petto e le ascelle, braccia davanti. Solo sveglio e con te accanto. Se non gli piace, togli.', w:'Rende il tummy time più facile a chi lo tollera poco.' },
+      { t:'Specchio a terra', h:'Specchio sicuro appoggiato davanti durante il tummy time o il gioco sulla schiena.', w:'Le facce lo attirano, anche la sua.' },
+      { t:'Voce da un lato', h:'Parla da destra, fuori dalla sua vista, e aspetta che giri la testa. Poi da sinistra.', w:'Collega suono e direzione, e allena il collo nei due versi.' },
+      { t:'Guardare le mani', h:'Sulla schiena con le mani libere. Se non le vede, portagliele dolcemente al centro davanti al viso.', w:'Le mani diventano il primo "gioco" che controlla.' },
+      { t:'Lettura ad alta voce', h:'5–10 minuti di qualsiasi libro, anche il tuo, con intonazione viva.', w:'Conta la voce e il ritmo, non il contenuto.' },
+      { t:'Passeggiata commentata', h:'All\'aperto, nomina quello che guarda: alberi, luci, cani, voci.', w:'Attenzione condivisa: guardare insieme la stessa cosa.' },
+    ]},
+  { min:84, max:104, name:'Mani e voce', goal:25,
+    intro:'Le mani vanno al centro e verso gli oggetti; arrivano risatine e vere "conversazioni". Qui si gioca con cose da toccare e tenere.',
+    expect:['Porta le mani insieme davanti a sé e alla bocca','Tocca o colpisce un gioco a portata','Tiene per qualche secondo un gioco messo in mano','Risponde ai suoni con suoni, prime risatine','Gira la testa verso la tua voce'],
+    acts:[
+      { t:'Gioco morbido verso le mani', h:'Avvicina lentamente un gioco morbido finché lo tocca. Se apre la mano, appoggiaglielo dentro.', w:'Mani che diventano strumenti.' },
+      { t:'Sonaglio in mano', h:'Mettigli un sonaglio leggero nel palmo, lascia che lo tenga e lo muova da solo.', w:'Presa, peso e suono insieme.' },
+      { t:'Mani al centro', h:'Aiutalo a portare le mani insieme, battimani lentissimo con una filastrocca.', w:'La linea mediana è la base per afferrare.' },
+      { t:'Tummy time con gioco di lato', h:'Gioco leggermente laterale: lo invita a girare la testa e spostare il peso su un braccio.', w:'Prepara il rotolamento senza forzare.' },
+      { t:'Conversazione a turni', h:'Rispondi a ogni suo suono con un suono, pausa, aspetta. Prova ad allungare lo scambio di un turno.', w:'Il gioco a turni è il cuore del linguaggio.' },
+      { t:'Specchio: "chi è?"', h:'Davanti allo specchio, indica lui e poi te, chiamandovi per nome.', w:'Attenzione sulle facce e sui nomi.' },
+      { t:'Suoni diversi', h:'Sonaglio, carta che fruscia, campanellino: uno alla volta, da un lato e dall\'altro, fuori vista.', w:'Localizzare i suoni con la testa.' },
+      { t:'Bicicletta con filastrocca', h:'Sulla schiena, muovi le gambe lentamente a bicicletta sul ritmo di una filastrocca.', w:'Ritmo, tocco e movimento guidato.' },
+    ]},
+  { min:105, max:132, name:'Avambracci e giochi a turno', goal:30,
+    intro:'Verso i 4 mesi: si spinge sugli avambracci, colpisce i giochi, ride, tiene la testa stabile. Giochi di scambio come il cucù diventano un successo.',
+    expect:['A pancia in giù si spinge sugli avambracci','Colpisce o "sventola" verso un gioco appeso','Testa stabile quando lo tieni in braccio','Ride e cerca il tuo sguardo per giocare','Porta tutto alla bocca'],
+    acts:[
+      { t:'Gioco da colpire', h:'Un gioco appeso o tenuto a portata di braccio: lascia che lo colpisca, poi riposizionalo.', w:'Dal colpire all\'afferrare.' },
+      { t:'Più in alto sugli avambracci', h:'Tummy time con il gioco un po\' più alto del solito, per spingersi sugli avambracci.', w:'Forza di spalle e tronco.' },
+      { t:'Cucù', h:'Nascondi il viso con le mani o un telo leggero: "dov\'è papà?"… "eccolo!"', w:'Attesa, sorpresa e turni.' },
+      { t:'Gioco di lato sul tappetone', h:'Oggetto di lato, appena oltre la portata: lo invita a girarsi sul fianco. Niente spinte, al massimo un aiuto leggero all\'anca.', w:'Prerotolamento guidato dal suo interesse.' },
+      { t:'Offrire a metà strada', h:'Un anello o gioco morbido a metà strada tra voi: aspetta che allunghi la mano prima di darglielo.', w:'Raggiungere è una decisione sua.' },
+      { t:'Imita e aggiungi', h:'Imita i suoi suoni, poi aggiungine uno nuovo ("ba", "ma") e aspetta.', w:'Espande il repertorio nei turni.' },
+      { t:'Libro con figure grandi', h:'Nomina le cose, lascialo toccare e stropicciare le pagine (meglio di stoffa).', w:'Lettura come esplorazione.' },
+      { t:'Texture alla bocca', h:'Giochi puliti di materiali diversi (stoffa, silicone, legno liscio) da portare alla bocca.', w:'La bocca è il suo sensore migliore.' },
+      { t:'Gioco sul fianco', h:'Sdraiato su un lato, la tua mano o un asciugamano arrotolato dietro la schiena, un gioco davanti. Un paio di minuti, poi cambia lato.', w:'È la posizione di mezzo della rotolata: più la conosce, prima la trova da solo.' },
+      { t:'Dalla schiena al fianco', h:'Sulla schiena: sposta un gioco da sopra il viso fino a terra accanto alla testa. Quando si gira a guardarlo, piega la gamba opposta e portala piano sopra l\'altra. Fermati sul fianco, il resto lo fa lui. 3–4 volte per lato.', w:'Gli fa sentire lo spostamento del peso, senza forzare.' },
+      { t:'Testa su', h:'A pancia in giù, gomiti sotto le spalle. Sdraiati davanti a lui o tieni il gioco all\'altezza dei suoi occhi, non a terra: deve guardare avanti, non il tappeto.', w:'Testa alta e petto sollevato vengono prima della rotolata.' },
+      { t:'Palla di lato', h:'A pancia in giù, la palla all\'altezza della spalla, appena oltre le dita. Alterna destra e sinistra.', w:'Per prenderla sposta il peso su un braccio: da lì parte la rotolata.' },
+      { t:'Telecronaca', h:'Mentre lo cambi, lo vesti o cucini, racconta ad alta voce quello che fai e quello che guarda lui.', w:'Tante parole rivolte a lui, dentro la giornata normale.' },
+    ]},
+  { min:133, max:181, name:'Afferrare e rotolare', goal:40,
+    intro:'Da 4 mesi e mezzo verso i 6: afferra, passa da una mano all\'altra, rotola, sillabe. Il tummy time può salire oltre i 30 minuti, se lo gradisce.',
+    expect:['Afferra un gioco a portata e lo passa di mano','Rotola da pancia a schiena (poi il contrario)','A pancia in giù si solleva sulle braccia tese','Sillabe ripetute, risate piene','Si gira quando lo chiami per nome'],
+    acts:[
+      { t:'Passare di mano', h:'Un gioco leggero: aspetta che lo afferri, poi offrine un secondo dalla stessa parte.', w:'Coordinazione delle due mani.' },
+      { t:'Rotolamento assistito', h:'Gioco di lato, aiuto leggero all\'anca verso il fianco, mai tirando dalle braccia.', w:'Il rotolamento arriva da qui.' },
+      { t:'Braccia tese', h:'Tummy time con gioco appena fuori portata, un po\' in alto.', w:'Spinta sulle braccia, poi lo "aeroplanino".' },
+      { t:'Sillabe a turno', h:'"Ba-ba", "ma-ma", pausa. Imita quello che fa lui e aggiungi.', w:'Lallazione in arrivo.' },
+      { t:'Gioco mezzo nascosto', h:'Copri un gioco con un telo lasciandone un pezzo visibile: aspetta che lo cerchi.', w:'Inizio della permanenza dell\'oggetto.' },
+      { t:'Il suo nome', h:'Chiamalo per nome da fuori vista e aspetta che si giri, poi festeggia.', w:'Riconoscere il proprio nome.' },
+      { t:'Seduto in braccio', h:'Seduto appoggiato al tuo corpo con un gioco davanti. Mai da solo tra i cuscini.', w:'Tronco attivo, con te come schienale.' },
+      { t:'Gioco sul fianco', h:'Sdraiato su un lato con un gioco davanti, la tua mano dietro la schiena solo se serve. Cambia lato.', w:'La posizione di mezzo della rotolata.' },
+      { t:'Dalla schiena alla pancia', h:'Sulla schiena: gioco che scende di lato fino a terra, gamba opposta piegata e portata sopra l\'altra. Se il braccio resta sotto, aspetta qualche secondo prima di liberarlo.', w:'Impara a finire la rotolata e a tirare fuori il braccio.' },
+      { t:'Dalla pancia alla schiena', h:'A pancia in giù, gioco di lato e un po\' in alto: alza la testa, gira lo sguardo e il peso della testa lo porta sulla schiena.', w:'Di solito è la prima rotolata che arriva.' },
+      { t:'Seduto a treppiede', h:'Dai 5 mesi circa: seduto a terra appoggiato sulle sue mani, tu dietro di lui, pochi minuti. Mai lasciato da solo.', w:'Primo equilibrio da seduto, con te come rete.' },
+      { t:'Oggetti diversi', h:'Tre o quattro oggetti sicuri di forme e materiali diversi, uno alla volta: lascia che li prenda, li giri e li porti alla bocca.', w:'Afferrare e confrontare è il suo modo di studiare.' },
+      { t:'Telecronaca', h:'Racconta ad alta voce quello che fai e quello che guarda lui, durante cambio, pappa e passeggiata.', w:'Tante parole rivolte a lui, dentro la giornata normale.' },
+    ]},
+  { min:182, max:9999, name:'Oltre i 6 mesi', goal:40,
+    intro:'Il piano arriva fino ai 6 mesi. Da qui cambiano i giochi (seduto, oggetti, svezzamento): chiedi a Claude di aggiornarlo.',
+    expect:['Sta seduto con appoggio e poi da solo','Afferra con tutta la mano, passa oggetti','Lallazione varia, risponde al nome'],
+    acts:[
+      { t:'Gioco da seduto', h:'Seduto con appoggio, un gioco davanti da afferrare e battere.', w:'' },
+      { t:'Nascondino con il gioco', h:'Nascondi del tutto un gioco sotto un telo e aspetta.', w:'' },
+      { t:'Sillabe a turno', h:'Dialogo di sillabe, imita e aggiungi.', w:'' },
+    ]},
+];
+
+const MILESTONES = [
+  { g:'Intorno ai 2 mesi', items:[
+    { id:'sorriso', t:'Sorride quando gli parli', r:'6–8 settimane' },
+    { id:'calma', t:'Si calma quando gli parli o lo prendi in braccio', r:'' },
+    { id:'faccia', t:'Ti guarda in faccia', r:'' },
+    { id:'segue', t:'Segue con lo sguardo il tuo viso che si sposta', r:'' },
+    { id:'suoni', t:'Fa suoni diversi dal pianto', r:'' },
+    { id:'rumori', t:'Reagisce ai rumori forti', r:'' },
+    { id:'testa', t:'Solleva la testa a pancia in giù', r:'' },
+    { id:'mani_aperte', t:'Apre le mani per qualche momento', r:'' },
+  ]},
+  { g:'Intorno ai 4 mesi', items:[
+    { id:'dialogo', t:'Risponde ai tuoi suoni con suoni', r:'' },
+    { id:'voce', t:'Gira la testa verso la tua voce', r:'' },
+    { id:'vocalizzi', t:'Fa "ooo" e "aaa" per attirare l\'attenzione', r:'' },
+    { id:'testa_stabile', t:'Testa stabile quando lo tieni in braccio', r:'' },
+    { id:'bocca', t:'Porta le mani alla bocca', r:'' },
+    { id:'tiene', t:'Tiene un gioco messo in mano', r:'' },
+    { id:'colpisce', t:'Colpisce o sventola verso i giochi', r:'' },
+    { id:'avambracci', t:'Si spinge sugli avambracci a pancia in giù', r:'' },
+    { id:'ride', t:'Ride (risatine)', r:'' },
+    { id:'mani_guarda', t:'Guarda le proprie mani con interesse', r:'' },
+  ]},
+  { g:'Verso i 6 mesi', items:[
+    { id:'afferra', t:'Afferra un gioco a portata', r:'' },
+    { id:'passa', t:'Passa un gioco da una mano all\'altra', r:'' },
+    { id:'rotola_ps', t:'Rotola da pancia a schiena', r:'' },
+    { id:'rotola_sp', t:'Rotola da schiena a pancia', r:'' },
+    { id:'nome', t:'Si gira quando lo chiami per nome', r:'' },
+    { id:'sillabe', t:'Sillabe ripetute (ba-ba, ma-ma)', r:'' },
+  ]},
+];
+
+/* ---------- stato ---------- */
+const LS = 'alan-piano-v1';
+let S = { days:{}, ms:{}, msU:0 };
+let V = { date: today(), tab:'oggi' };
+let db = null, dbWritable = null, syncState = 'local';
+const pending = {};
+
+function today(){ const n=new Date(); return new Date(n.getFullYear(), n.getMonth(), n.getDate()); }
+function pad(n){ return (n<10?'0':'')+n; }
+function iso(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function fromIso(s){ const p=s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+function addDays(d,n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); }
+function dayIndex(d){ return Math.round((d - BIRTH)/864e5); }
+function phaseFor(di){ return PHASES.find(p => di>=p.min && di<=p.max) || PHASES[0]; }
+function ageText(di){
+  if (di < 0) return 'non ancora nato';
+  const w=Math.floor(di/7), r=di%7;
+  const ws = w===1 ? '1 settimana' : w+' settimane';
+  const rs = r===0 ? '' : (r===1 ? ' e 1 giorno' : ' e '+r+' giorni');
+  return ws+rs;
+}
+function fmtDate(d){ return DAYS[d.getDay()]+' '+d.getDate()+' '+MONTHS[d.getMonth()]; }
+function fmtShort(s){ const d=fromIso(s); return d.getDate()+' '+MONTHS[d.getMonth()]; }
+function rec(id){ if(!S.days[id]) S.days[id]={t:0,s:0,b:{},x:null,xd:false,n:'',u:0}; return S.days[id]; }
+function esc(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(8); }catch(e){} }
+
+/* ---------- persistenza: telefono + nuvola (se disponibile) ---------- */
+function loadLocal(){ try{ const r=localStorage.getItem(LS); if(r){ const o=JSON.parse(r); if(o && o.days) S=o; } }catch(e){} }
+function saveLocal(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+function touchDay(id){ const r=rec(id); r.u=Date.now(); saveLocal(); queueDay(id); }
+function touchMs(){ S.msU=Date.now(); saveLocal(); queueMs(); }
+function setSync(s){ syncState=s; const el=document.getElementById('sync'); if(el){ el.className='sync '+(s==='cloud'?'cloud':''); el.lastChild.textContent = ' '+(s==='cloud' ? 'sincronizzato' : 'salvato su questo telefono'); } }
+
+function queueDay(id){
+  if(!db || dbWritable===false) return;
+  clearTimeout(pending['d'+id]);
+  pending['d'+id]=setTimeout(()=>writeDoc('days/'+id, Object.assign({}, S.days[id])), 900);
+}
+function queueMs(){
+  if(!db || dbWritable===false) return;
+  clearTimeout(pending.ms);
+  pending.ms=setTimeout(()=>writeDoc('meta/milestones', {ms:Object.assign({}, S.ms), u:S.msU}), 900);
+}
+async function writeDoc(path, data, retried){
+  try{ await db.doc(path).set(data); dbWritable=true; setSync('cloud'); }
+  catch(e){
+    const code = e && e.code;
+    if(code==='unavailable' && !retried){ setTimeout(()=>writeDoc(path,data,true), 1200+Math.random()*1500); return; }
+    if(code==='invalid_argument' || code==='not_granted' || code==='revoked') dbWritable=false;
+    setSync('local');
+  }
+}
+async function initDb(){
+  try{ db = await window.claude.use('db'); }catch(e){ db=null; }
+  if(!db){ setSync('local'); return; }
+  try{
+    const [ds, ms] = await Promise.all([ db.collection('days').limit(600).get(), db.doc('meta/milestones').get() ]);
+    let changed=false; const remote={};
+    ds.docs.forEach(doc=>{ const d=doc.data(); remote[doc.id]=d; const loc=S.days[doc.id];
+      if(!loc || (d.u||0)>(loc.u||0)){ S.days[doc.id]=Object.assign({t:0,s:0,b:{},x:null,xd:false,n:'',u:0}, d); changed=true; } });
+    const rm = ms.exists ? ms.data() : null;
+    if(rm && (rm.u||0)>(S.msU||0)){ S.ms=Object.assign({}, rm.ms||{}); S.msU=rm.u||0; changed=true; }
+    if(changed){ saveLocal(); render(); }
+    for(const id in S.days){ if(!remote[id] || (S.days[id].u||0)>(remote[id].u||0)) queueDay(id); }
+    if((S.msU||0) > ((rm&&rm.u)||0)) queueMs();
+    setSync('cloud');
+  }catch(e){ setSync('local'); }
+}
+
+/* ---------- azioni ---------- */
+function addTummy(min){
+  const id=iso(V.date), r=rec(id);
+  r.t=Math.max(0, r.t+min); if(min>0) r.s=(r.s||0)+1; if(r.t===0) r.s=0;
+  touchDay(id); buzz(); render();
+  const goal=phaseFor(dayIndex(V.date)).goal;
+  if(min>0 && r.t>=goal && r.t-min<goal) toast('Obiettivo di oggi raggiunto');
+}
+function toggleBase(k){ const id=iso(V.date), r=rec(id); r.b[k]=!r.b[k]; touchDay(id); buzz(); render(); }
+function addRead(n){ const id=iso(V.date), r=rec(id); r.l=Math.max(0,(r.l||0)+n); touchDay(id); buzz(); render(); }
+function toggleExtra(){ const id=iso(V.date), r=rec(id); r.xd=!r.xd; touchDay(id); buzz(); render(); }
+function swapExtra(){ const id=iso(V.date), r=rec(id), p=phaseFor(dayIndex(V.date));
+  const cur = r.x==null ? (dayIndex(V.date)%p.acts.length) : r.x;
+  r.x=(cur+1)%p.acts.length; r.xd=false; touchDay(id); buzz(); render(); }
+let noteTimer=null;
+function noteInput(el){ const id=iso(V.date), r=rec(id); r.n=el.value; clearTimeout(noteTimer); noteTimer=setTimeout(()=>{ touchDay(id); }, 800); }
+function toggleMs(mid){
+  if(S.ms[mid]){ V.askMs = (V.askMs===mid) ? null : mid; render(); return; }
+  S.ms[mid]=iso(today()); toast('Segnato oggi'); touchMs(); buzz(); render();
+}
+function removeMs(mid){ delete S.ms[mid]; V.askMs=null; touchMs(); buzz(); render(); toast('Tappa tolta'); }
+function go(n){ let d = n===0 ? today() : addDays(V.date,n); if(d<START) d=START; V.date=d; render(); }
+function setTab(t){ V.tab=t; render(); window.scrollTo(0,0); }
+let toastT=null;
+function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),1600); }
+
+/* ---------- render ---------- */
+function render(){
+  const app=document.getElementById('app');
+  const di=dayIndex(V.date), p=phaseFor(di), id=iso(V.date), r=rec(id);
+  const isToday = iso(today())===id, future = V.date>today();
+  let h='';
+
+  if(V.tab!=='info'){
+    h+=`<div class="topbar">
+      <button class="nav" onclick="go(-1)" aria-label="Giorno precedente" ${V.date<=START?'disabled':''}>‹</button>
+      <div class="date"><div class="d">${fmtDate(V.date)}</div>
+        ${isToday ? '<span class="chip">oggi</span>' : '<button class="chip ghost" onclick="go(0)">torna a oggi</button>'}</div>
+      <button class="nav" onclick="go(1)" aria-label="Giorno successivo">›</button>
+    </div>`;
+  }
+
+  if(V.tab==='oggi'){
+    h+=`<div class="hero"><h1>${isToday?'Alan ha ':'Alan aveva '}${ageText(di)}</h1>
+      <div class="phase">Fase: ${p.name}</div>
+      <div class="sync ${syncState==='cloud'?'cloud':''}" id="sync"><i></i> ${syncState==='cloud'?'sincronizzato':'salvato su questo telefono'}</div></div>`;
+    if(future){ h+=`<p class="muted">Giorno futuro: qui non si segna niente.</p>`; }
+
+    const pct=Math.min(100, Math.round(r.t/p.goal*100));
+    h+=`<section><div class="tummy ${r.t>=p.goal?'done':''}">
+      <div class="head"><div class="big">${r.t}<small> min</small></div>
+        <div class="goal">tummy time<br>obiettivo ${p.goal} min${r.s?`<br>${r.s} ${r.s===1?'sessione':'sessioni'}`:''}</div></div>
+      <div class="bar ${r.t>=p.goal?'done':''}"><div style="width:${pct}%"></div></div>
+      <div class="adders">
+        <button onclick="addTummy(2)" ${future?'disabled':''}>+2</button>
+        <button onclick="addTummy(3)" ${future?'disabled':''}>+3</button>
+        <button onclick="addTummy(5)" ${future?'disabled':''}>+5</button>
+        <button class="minus" onclick="addTummy(-1)" ${future||r.t===0?'disabled':''} aria-label="Togli un minuto">−</button>
+      </div>
+      <p class="hint">Sveglio, sorvegliato, almeno 20–30 minuti dopo la poppata (meglio dopo il cambio o al risveglio). Poche sessioni brevi valgono più di una lunga. Anche sul tuo petto conta.</p>
+    </div></section>`;
+
+    h+=`<section><h2>Lettura prima della nanna</h2><div class="read">
+      <div class="cnt">${r.l||0}</div>
+      <div class="lbl">${(r.l||0)===1?'lettura oggi':'letture oggi'}<br>pisolini e sera</div>
+      <button onclick="addRead(1)" ${future?'disabled':''}>+1</button>
+      <button class="minus" onclick="addRead(-1)" ${future||!(r.l)?'disabled':''} aria-label="Togli una lettura">−</button>
+    </div>
+    <p class="small muted" style="margin-top:10px">Due o tre minuti, voce calma, luce bassa. Lo stesso libro va benissimo: riconoscerlo gli dice che arriva la nanna.</p></section>
+    <section><h2>Ogni giorno</h2><div class="list">`;
+    BASE.forEach(b=>{ h+=`<button class="item ${r.b[b.id]?'on':''}" onclick="toggleBase('${b.id}')" ${future?'disabled':''} aria-pressed="${!!r.b[b.id]}">
+      <span class="box">${r.b[b.id]?'✓':''}</span><span><span class="t">${b.t}</span><span class="s">${b.s}</span></span></button>`; });
+    h+=`</div></section>`;
+
+    const ai = r.x==null ? (di%p.acts.length) : (r.x % p.acts.length);
+    const a=p.acts[ai];
+    h+=`<section><h2>In più, oggi</h2><div class="extra">
+      <h3>${esc(a.t)}</h3><p>${esc(a.h)}</p>${a.w?`<p class="why">${esc(a.w)}</p>`:''}
+      <div class="acts"><button class="do ${r.xd?'on':''}" onclick="toggleExtra()" ${future?'disabled':''}>${r.xd?'✓ Fatta':'Fatta'}</button>
+      <button class="swap" onclick="swapExtra()" ${future?'disabled':''}>Un'altra</button></div>
+    </div>
+    <p class="small muted" style="margin-top:10px">Se è stanco, agitato o distoglie lo sguardo: stop. Non è un compito, è un'occasione.</p></section>`;
+
+    h+=`<section><h2>Com'è andata</h2>
+      <textarea placeholder="Cosa gli è piaciuto, cosa hai notato…" oninput="noteInput(this)" ${future?'disabled':''}>${esc(r.n||'')}</textarea></section>`;
+  }
+
+  if(V.tab==='tappe'){
+    const done=Object.keys(S.ms).length;
+    h+=`<div class="hero"><h1>Tappe</h1><p class="muted">Tocca quando la vedi la prima volta: si segna la data di oggi. ${done?done+' segnate.':''}</p>
+      <p class="small muted">Le finestre normali sono larghe: una tappa che manca non è un problema, una che manca a lungo si chiede al pediatra.</p></div>`;
+    MILESTONES.forEach(g=>{ h+=`<div class="ms-group"><h3>${g.g}</h3>`;
+      g.items.forEach(m=>{ const d=S.ms[m.id];
+        h+=`<button class="ms ${d?'on':''}" onclick="toggleMs('${m.id}')" aria-pressed="${!!d}">
+          <span class="box">${d?'✓':''}</span><span class="t">${esc(m.t)}${m.r?`<span class="r">${m.r}</span>`:''}</span>
+          <span class="when">${d?fmtShort(d):''}</span></button>`;
+        if(V.askMs===m.id) h+=`<div class="ask"><span>Togliere la data?</span><button onclick="removeMs('${m.id}')">Sì, togli</button><button onclick="toggleMs('${m.id}')">No</button></div>`; });
+      h+=`</div>`; });
+  }
+
+  if(V.tab==='settimana'){
+    const days=[]; for(let i=6;i>=0;i--) days.push(addDays(V.date,-i));
+    let tot=0, n=0, okDays=0, baseTot=0, readTot=0;
+    h+=`<div class="hero"><h1>Ultimi 7 giorni</h1><p class="muted">Tummy time per giorno, con l'obiettivo della fase.</p></div>`;
+    h+=`<section><div class="week"><div class="wk">`;
+    days.forEach(d=>{ const rr=S.days[iso(d)]||{t:0,b:{}}; const g=phaseFor(dayIndex(d)).goal; const ok=rr.t>=g;
+      const hpx=Math.min(100, Math.round(rr.t/g*100)); if(d<=today() && d>=START){ tot+=rr.t; n++; if(ok) okDays++; }
+      baseTot+=Object.values(rr.b||{}).filter(Boolean).length; readTot+=(rr.l||0);
+      h+=`<div class="col ${ok?'ok':''} ${iso(d)===iso(today())?'today':''}"><div class="m">${rr.t||''}</div><div class="b"><i style="height:${hpx}%"></i></div><div class="l">${DAYS[d.getDay()]}</div></div>`; });
+    h+=`</div><div class="dots">`;
+    days.forEach(d=>{ const rr=S.days[iso(d)]||{b:{},xd:false}; const c=Object.values(rr.b||{}).filter(Boolean).length;
+      h+=`<span>${'●'.repeat(c)}${'○'.repeat(BASE.length-c)}${rr.xd?'<br>★':'<br>&nbsp;'}</span>`; });
+    h+=`</div><div class="stats">
+      <div><b>${n?Math.round(tot/n):0}</b><span>min al giorno<br>in media</span></div>
+      <div><b>${okDays}/${n}</b><span>giorni<br>a obiettivo</span></div>
+      <div><b>${n?Math.round(baseTot/n*10)/10:0}</b><span>base al giorno<br>su ${BASE.length}</span></div>
+    </div></div>
+    <p class="small muted" style="margin-top:8px">Pallini: le 5 cose di ogni giorno. Stella: attività in più fatta. Letture prima della nanna in questi 7 giorni: ${readTot}.</p></section>`;
+    const notes=days.filter(d=>(S.days[iso(d)]||{}).n).reverse();
+    if(notes.length){ h+=`<section><h2>Note</h2><div class="notes-log">`;
+      notes.forEach(d=>{ h+=`<div class="n"><b>${fmtDate(d)}</b>${esc(S.days[iso(d)].n)}</div>`; }); h+=`</div></section>`; }
+  }
+
+  if(V.tab==='info'){
+    const dt=dayIndex(today()), pt=phaseFor(dt);
+    h+=`<div class="hero"><h1>Fase: ${pt.name}</h1><p class="muted">Alan ha ${ageText(dt)}</p></div>`;
+    h+=`<section class="info"><p>${esc(pt.intro)}</p>
+      <h3>Cosa puoi iniziare a vedere</h3><ul>${pt.expect.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
+    h+=`<section class="info"><h2>Le fasi</h2><div class="phases">`;
+    PHASES.filter(ph=>ph.max>=dayIndex(START)).forEach(ph=>{ const a=addDays(BIRTH,ph.min), b=addDays(BIRTH,Math.min(ph.max,181));
+      h+=`<div class="${ph===pt?'now':''}"><span style="color:inherit;white-space:normal">${ph.name}</span><span>${ph.max>=9999?'dal '+fmtShort(iso(a)):fmtShort(iso(a))+' – '+fmtShort(iso(b))} · ${ph.goal} min</span></div>`; });
+    h+=`</div><p class="small muted" style="margin-top:10px">L'obiettivo di tummy time cresce con la fase. L'OMS indica almeno 30 minuti al giorno in totale per chi non si sposta ancora: ci si arriva gradualmente, non da subito.</p></section>`;
+    h+=`<section class="info"><h2>Letture</h2>
+      <p>Prima di ogni pisolino e la sera, sempre nello stesso modo: è il segnale che arriva la nanna. Per questo momento tieni <b>un solo libro, sempre quello</b>: la ripetizione è ciò che gli serve, non la novità. Cambialo ogni 3–4 settimane o quando perde interesse.</p>
+      <p>Di giorno, da sveglio, alterna 2–3 libri diversi da toccare e mordere.</p>
+      <div class="books">
+        <div><b>Il bosco</b><span>Usborne, tattile e sonoro: quello che hai già. Di giorno tocca le figure e ascolta i suoni con lui; prima della nanna leggilo senza premere il pulsante.</span></div>
+        <div><b>Buonanotte luna</b><span>Margaret Wise Brown. Ritmo lento e ripetitivo: il libro della nanna.</span></div>
+        <div><b>Tararì tararera</b><span>Emanuela Bussolati. Lingua inventata, tutto suono e intonazione.</span></div>
+        <div><b>Rime per le mani</b><span>Chiara Carminati. Filastrocche brevi con i gesti.</span></div>
+        <div><b>Guarda che faccia!</b><span>Foto di visi di bambini: di giorno, da guardare insieme.</span></div>
+        <div><b>Il piccolo Bruco Maisazio</b><span>Eric Carle, edizione cartonata. Colori forti e buchi da toccare.</span></div>
+      </div>
+      <p class="small muted" style="margin-top:10px">A questa età conta la tua voce, non la storia. Cartonati o di stoffa, poche parole per pagina. Se lo afferra e lo morde, sta leggendo a modo suo.</p></section>
+    <section class="info"><h2>Cosa conta di più</h2><ul>
+      <li><b>Rispondergli.</b> Lui fa un verso o un gesto, tu rispondi con sguardo e voce e aspetti il suo turno</li>
+      <li><b>Parlargli tutto il giorno.</b> Racconta quello che fai, canta, usa filastrocche</li>
+      <li><b>Leggere ogni giorno.</b> Libri di carta con figure colorate, anche 2–3 minuti</li>
+      <li><b>Tanto pavimento.</b> Pancia, schiena e fianco, alternando</li>
+      <li><b>Cose da afferrare.</b> Forme e materiali diversi, da prendere e portare alla bocca</li>
+      <li><b>Sonno e routine regolari.</b> Contano quanto il gioco</li></ul>
+      <p class="small muted">Non servono giochi educativi o programmi di stimolazione. Rotolare: molti iniziano tra 4 e 6 mesi, da pancia a schiena di solito prima. Fonti: OMS 2019, American Academy of Pediatrics, CDC, Harvard Center on the Developing Child.</p></section>
+    <section class="info"><h2>Evita</h2><ul>
+      <li>Tirarlo per le braccia per farlo sedere o girare</li>
+      <li>Metterlo seduto tra i cuscini per "allenarlo"</li>
+      <li>Schermi, anche i video "per neonati"</li>
+      <li>Più di un'ora di fila da sveglio in sdraietta, ovetto o seggiolino</li>
+      <li>Insistere quando è stanco o distoglie lo sguardo</li>
+      <li>Lasciarlo solo su divano, letto o fasciatoio: ora si sposta</li></ul></section>`;
+    h+=`<section class="info flag"><h2>Parlane col pediatra se</h2><ul>
+      <li>Non fissa i volti e non segue con lo sguardo</li>
+      <li>A 3 mesi non sorride quando gli parli</li>
+      <li>Non reagisce ai suoni forti</li>
+      <li>È molto rigido o molto molle</li>
+      <li>Tiene la testa sempre girata dalla stessa parte, o usa solo un lato</li>
+      <li>A 3 mesi non solleva la testa a pancia in giù</li>
+      <li>A 6 mesi compiuti nessun tentativo di rotolare</li></ul>
+      <p class="small muted">Una cosa sola, per qualche giorno, non è un allarme: segnala quello che vedi al prossimo controllo.</p></section>`;
+    h+=`<section class="info"><h2>Come funziona</h2>
+      <p class="small">Tutto quello che segni resta su questo telefono: non c'è sincronizzazione. Apri l'app sempre dall'icona in Home; se cancelli i dati di Safari o cambi telefono, lo storico riparte da zero.</p>
+      <p class="small muted">Il piano parte dal 27 dicembre: le frecce in alto portano ai giorni passati fino a quella data, per segnare qualcosa che hai dimenticato.</p></section>`;
+  }
+
+  app.innerHTML=h;
+  document.getElementById('tabs').innerHTML = [['oggi','🧸','Oggi'],['tappe','✓','Tappe'],['settimana','▮','Settimana'],['info','i','Info']]
+    .map(t=>`<button class="${V.tab===t[0]?'on':''}" onclick="setTab('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
+}
+
+/* ---------- avvio ---------- */
+loadLocal();
+render();
+if(window.claude && window.claude.use) initDb();
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) render(); });
+</script>
+</body>
+</html>
