@@ -448,10 +448,15 @@ function addTummy(min){
 }
 function toggleBase(k){ const id=iso(V.date), r=rec(id); r.b[k]=!r.b[k]; touchDay(id); buzz(); render(); }
 function addRead(n){ const id=iso(V.date), r=rec(id); r.l=Math.max(0,(r.l||0)+n); touchDay(id); buzz(); render(); }
-function toggleExtra(){ const id=iso(V.date), r=rec(id); r.xd=!r.xd; touchDay(id); buzz(); render(); }
+function curAct(d){ const di=dayIndex(d), p=phaseFor(di), r=rec(iso(d)); return p.acts[r.x==null ? (di%p.acts.length) : (r.x % p.acts.length)]; }
+/* storico: r.done è l'elenco dei titoli delle attività in più fatte quel giorno; r.xd resta come "almeno una" */
+function toggleExtra(){ const id=iso(V.date), r=rec(id), t=curAct(V.date).t;
+  if(!Array.isArray(r.done)) r.done=[];
+  const i=r.done.indexOf(t); if(i>=0) r.done.splice(i,1); else r.done.push(t);
+  r.xd=r.done.length>0; touchDay(id); buzz(); render(); }
 function swapExtra(){ const id=iso(V.date), r=rec(id), p=phaseFor(dayIndex(V.date));
   const cur = r.x==null ? (dayIndex(V.date)%p.acts.length) : r.x;
-  r.x=(cur+1)%p.acts.length; r.xd=false; touchDay(id); buzz(); render(); }
+  r.x=(cur+1)%p.acts.length; if(!Array.isArray(r.done)||!r.done.length) r.xd=false; touchDay(id); buzz(); render(); }
 let noteTimer=null;
 function noteInput(el){ const id=iso(V.date), r=rec(id); r.n=el.value; clearTimeout(noteTimer); noteTimer=setTimeout(()=>{ touchDay(id); }, 800); }
 function toggleMs(mid){
@@ -514,11 +519,14 @@ function render(){
 
     const ai = r.x==null ? (di%p.acts.length) : (r.x % p.acts.length);
     const a=p.acts[ai];
+    const doneList=Array.isArray(r.done)?r.done:[];
+    const isDone=doneList.length ? doneList.indexOf(a.t)>=0 : !!r.xd;
     h+=`<section><h2>In più, oggi</h2><div class="extra">
       <h3>${esc(a.t)}</h3><p>${esc(a.h)}</p>${a.w?`<p class="why">${esc(a.w)}</p>`:''}
-      <div class="acts"><button class="do ${r.xd?'on':''}" onclick="toggleExtra()" ${future?'disabled':''}>${r.xd?'✓ Fatta':'Fatta'}</button>
+      <div class="acts"><button class="do ${isDone?'on':''}" onclick="toggleExtra()" ${future?'disabled':''}>${isDone?'✓ Fatta':'Fatta'}</button>
       <button class="swap" onclick="swapExtra()" ${future?'disabled':''}>Un'altra</button></div>
     </div>
+    ${doneList.length?`<p class="small" style="margin-top:10px"><b>Fatte oggi:</b> ${doneList.map(esc).join(' · ')}</p>`:''}
     <p class="small muted" style="margin-top:10px">Se è stanco, agitato o distoglie lo sguardo: stop. Non è un compito, è un'occasione.</p></section>`;
 
     h+=`<section><h2>Com'è andata</h2>
@@ -555,7 +563,10 @@ function render(){
       <div><b>${okDays}/${n}</b><span>giorni<br>a obiettivo</span></div>
       <div><b>${n?Math.round(baseTot/n*10)/10:0}</b><span>base al giorno<br>su ${BASE.length}</span></div>
     </div></div>
-    <p class="small muted" style="margin-top:8px">Pallini: le 5 cose di ogni giorno. Stella: attività in più fatta. Letture prima della nanna in questi 7 giorni: ${readTot}.</p></section>`;
+    <p class="small muted" style="margin-top:8px">Pallini: le 5 cose di ogni giorno. Stella: almeno un'attività in più fatta, l'elenco è qui sotto. Letture prima della nanna in questi 7 giorni: ${readTot}.</p></section>`;
+    const acts=days.filter(d=>{ const x=(S.days[iso(d)]||{}).done; return Array.isArray(x)&&x.length; }).reverse();
+    if(acts.length){ h+=`<section><h2>Attività fatte</h2><div class="notes-log">`;
+      acts.forEach(d=>{ h+=`<div class="n"><b>${fmtDate(d)}</b>${S.days[iso(d)].done.map(esc).join(' · ')}</div>`; }); h+=`</div></section>`; }
     const notes=days.filter(d=>(S.days[iso(d)]||{}).n).reverse();
     if(notes.length){ h+=`<section><h2>Note</h2><div class="notes-log">`;
       notes.forEach(d=>{ h+=`<div class="n"><b>${fmtDate(d)}</b>${esc(S.days[iso(d)].n)}</div>`; }); h+=`</div></section>`; }
