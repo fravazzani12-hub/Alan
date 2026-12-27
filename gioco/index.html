@@ -383,24 +383,24 @@ const MILESTONES = [
 const FACTS = [
   { t:'In una revisione di 16 studi su 4.237 bambini, più tempo a pancia in giù va insieme a uno sviluppo motorio migliore: in particolare rotolare, strisciare e gattonare prima.', s:'Hewitt e colleghi, Pediatrics 2020' },
   { t:'A 4 mesi non c\'è una soglia magica: ogni minuto in più a pancia in giù si associa a un punteggio motorio un po\' più alto.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
-  { t:'La quantità che negli studi si associa ai risultati migliori è intorno ai 40 minuti al giorno, divisi in più momenti.', s:'Carson e colleghi, Child: Care, Health and Development 2025' },
+  { t:'I bambini con lo sviluppo motorio migliore passavano circa 40 minuti al giorno a pancia in giù, divisi in più momenti.', s:'Carson e colleghi, Child: Care, Health and Development 2025' },
   { t:'Portarlo a pancia in giù facendolo rotolare dal fianco, con le mani ferme sul suo corpo, funziona meglio che appoggiarlo di colpo: dopo una settimana i bambini lo tolleravano di più.', s:'Studio randomizzato su 37 famiglie, Infant Mental Health Journal 2019' },
   { t:'È normale che all\'inizio protesti. Numero di sessioni, durata e gradimento crescono da soli mese dopo mese, fino ai 6 mesi.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
   { t:'Anche leggere conta per il movimento: nei primi 6 mesi più tempo di lettura si associa a punteggi più alti, compresi quelli motori.', s:'Carson e colleghi, IJBNPA 2022' },
-  { t:'Giocare libero sulla schiena non è tempo perso: nella combinazione migliore trovata dagli studi ci sono anche circa 50 minuti al giorno a pancia in su.', s:'Carson e colleghi, Child: Care, Health and Development 2025' },
+  { t:'Giocare libero sulla schiena non è tempo perso: i bambini con lo sviluppo motorio migliore ci passavano circa 50 minuti al giorno, oltre al tempo a pancia in giù.', s:'Carson e colleghi, Child: Care, Health and Development 2025' },
   { t:'A 6 mesi i bambini con più di un\'ora al giorno a pancia in giù avevano punteggi di sviluppo più alti di quelli sotto i 30 minuti.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
   { t:'Più tempo a pancia in giù nei primi 6 mesi va insieme a stare seduti, gattonare e camminare prima.', s:'Carson e colleghi, IJBNPA 2022' },
   { t:'Solo circa 3 bambini su 10 arrivano ai 30 minuti al giorno raccomandati.', s:'Studio pilota australiano, Pilot and Feasibility Studies 2020' },
   { t:'Un limite onesto: il tummy time allena soprattutto le abilità "da pancia in giù", e sulla prevenzione della testa piatta le prove sono deboli.', s:'Rassegna, Infant Behavior and Development 2023' },
   { t:'Quando è sveglio, non più di un\'ora di fila legato in passeggino, ovetto o seggiolino. E nessuno schermo sotto l\'anno.', s:'Linee guida OMS 2019' },
-  { t:'Quasi tutti questi studi sono osservazionali: dicono che tummy time e sviluppo vanno insieme, non dimostrano che uno causi l\'altro.', s:'Nota sul metodo' },
+  { t:'Quasi tutti questi studi osservano i bambini senza intervenire: dicono che tummy time e sviluppo vanno insieme, non dimostrano che uno causi l\'altro.', s:'nota sul metodo degli studi citati' },
 ];
 const EVIDENCE = [
-  { t:'Più tempo a pancia in giù va insieme a uno sviluppo motorio migliore e a rotolare, strisciare e gattonare prima.', s:'16 studi, 4.237 bambini · Pediatrics 2020' },
-  { t:'L\'effetto cresce con i minuti: a 4 mesi sul movimento, a 6 mesi su tutte le aree dello sviluppo.', s:'European Journal of Pediatrics 2022' },
-  { t:'La quantità associata ai risultati migliori è intorno ai 40 minuti al giorno, con circa 50 di gioco libero sulla schiena.', s:'Child: Care, Health and Development 2025' },
-  { t:'Arrivare a pancia in giù rotolando dal fianco, con mani ferme sul corpo, lo fa tollerare di più.', s:'Studio randomizzato · Infant Mental Health Journal 2019' },
-  { t:'Sulla testa piatta le prove sono deboli, e i benefici riguardano soprattutto le abilità da pancia in giù.', s:'Infant Behavior and Development 2023' },
+  { t:'Più tempo a pancia in giù va insieme a uno sviluppo motorio migliore e a rotolare, strisciare e gattonare prima.', s:'revisione di 16 studi su 4.237 bambini, rivista Pediatrics, 2020' },
+  { t:'Più minuti, più effetto: a 4 mesi si vede sul movimento, a 6 mesi su tutte le aree dello sviluppo.', s:'studio su 411 bambini, European Journal of Pediatrics, 2022' },
+  { t:'I bambini con lo sviluppo motorio migliore passavano ogni giorno circa 40 minuti a pancia in giù e circa 50 minuti a giocare liberi sulla schiena.', s:'studio su neonati seguiti a 2, 4 e 6 mesi, rivista Child: Care, Health and Development, 2025' },
+  { t:'Arrivare a pancia in giù rotolando dal fianco, con mani ferme sul corpo, lo fa tollerare di più.', s:'studio con 37 famiglie divise in due gruppi, Infant Mental Health Journal, 2019' },
+  { t:'Non è dimostrato che prevenga la testa piatta, e migliora soprattutto i movimenti che si fanno a pancia in giù.', s:'rassegna degli studi, rivista Infant Behavior and Development, 2023' },
 ];
 const PHASE_TIPS = {
   'Avambracci e giochi a turno': {
@@ -633,13 +633,13 @@ function render(){
     const dt=dayIndex(today()), pt=phaseFor(dt), tips=PHASE_TIPS[pt.name]||{how:[],avoid:[]};
     const f=FACTS[((dt%FACTS.length)+FACTS.length)%FACTS.length];
     h+=`<div class="hero"><h1>Fase: ${pt.name}</h1><p class="muted">Alan ha ${ageText(dt)}</p></div>`;
-    h+=`<section><h2>La nozione di oggi</h2><div class="fact"><p>${esc(f.t)}</p><div class="src">${esc(f.s)}</div></div></section>`;
+    h+=`<section><h2>La nozione di oggi</h2><div class="fact"><p>${esc(f.t)}</p><div class="src">Fonte: ${esc(f.s)}</div></div></section>`;
     h+=`<section class="info"><h2>Questa fase</h2><p>${esc(pt.intro)}</p>
       <h3>Cosa puoi iniziare a vedere</h3><ul>${pt.expect.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
     if(tips.how.length) h+=`<section class="info"><h2>Come farlo bene adesso</h2><ul>${tips.how.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
     if(tips.avoid.length) h+=`<section class="info"><h2>Da evitare in questa fase</h2><ul>${tips.avoid.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
-    h+=`<section class="info"><h2>Cosa dicono gli studi</h2><ul class="ev">${EVIDENCE.map(e=>`<li>${esc(e.t)}<span>${esc(e.s)}</span></li>`).join('')}</ul>
-      <p class="small muted">Sono quasi tutti studi osservazionali: mostrano che le due cose vanno insieme, non che una causi l'altra.</p></section>`;
+    h+=`<section class="info"><h2>Cosa dicono gli studi</h2><ul class="ev">${EVIDENCE.map(e=>`<li>${esc(e.t)}<span>Fonte: ${esc(e.s)}</span></li>`).join('')}</ul>
+      <p class="small muted">Quasi tutti osservano i bambini senza intervenire: mostrano che le due cose vanno insieme, non che una causi l'altra.</p></section>`;
     h+=`<section class="info"><h2>Le fasi</h2><div class="phases">`;
     PHASES.filter(ph=>ph.max>=dayIndex(START)).forEach(ph=>{ const a=addDays(BIRTH,ph.min), b=addDays(BIRTH,Math.min(ph.max,181));
       h+=`<div class="${ph===pt?'now':''}"><span style="color:inherit;white-space:normal">${ph.name}</span><span>${ph.max>=9999?'dal '+fmtShort(iso(a)):fmtShort(iso(a))+' – '+fmtShort(iso(b))} · ${ph.goal} min</span></div>`; });
