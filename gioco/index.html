@@ -300,8 +300,8 @@ const PHASES = [
       { t:'Suoni diversi', h:'Sonaglio, carta che fruscia, campanellino: uno alla volta, da un lato e dall\'altro, fuori vista.', w:'Localizzare i suoni con la testa.' },
       { t:'Bicicletta con filastrocca', h:'Sulla schiena, muovi le gambe lentamente a bicicletta sul ritmo di una filastrocca.', w:'Ritmo, tocco e movimento guidato.' },
     ]},
-  { min:105, max:132, name:'Avambracci e giochi a turno', goal:30,
-    intro:'Verso i 4 mesi: si spinge sugli avambracci, colpisce i giochi, ride, tiene la testa stabile. Giochi di scambio come il cucù diventano un successo.',
+  { min:105, max:132, name:'Si solleva e gioca con te', goal:30,
+    intro:'Intorno ai 4 mesi, a pancia in giù si solleva appoggiandosi sugli avambracci e tiene la testa ferma. Dà colpetti ai giochi, ride, e si diverte con i giochi in cui fate una cosa a testa, come il cucù.',
     expect:['A pancia in giù si solleva sugli avambracci','Dà colpetti a un gioco appeso','Testa stabile quando lo tieni in braccio','Ride e cerca il tuo sguardo per giocare','Porta tutto alla bocca'],
     acts:[
       { t:'Gioco da colpire', h:'Un gioco appeso o tenuto a portata di braccio: lascia che lo colpisca, poi riposizionalo.', w:'Prima impara a colpire, poi ad afferrare.' },
@@ -318,7 +318,7 @@ const PHASES = [
       { t:'Palla di lato', h:'A pancia in giù, la palla all\'altezza della spalla, appena oltre le dita. Alterna destra e sinistra.', w:'Per prenderla si appoggia su un braccio solo: è così che inizia a rotolare.' },
       { t:'Telecronaca', h:'Mentre lo cambi, lo vesti o cucini, racconta ad alta voce quello che fai e quello che guarda lui.', w:'Più parole sente rivolte a lui, meglio impara a parlare.' },
     ]},
-  { min:133, max:181, name:'Afferrare e rotolare', goal:40,
+  { min:133, max:181, name:'Afferra e rotola', goal:40,
     intro:'Tra 4 mesi e mezzo e 6: afferra i giochi, li passa da una mano all\'altra, rotola e inizia con le sillabe. Il tempo a pancia in giù può superare i 30 minuti, se gli piace.',
     expect:['Afferra un gioco vicino e lo passa da una mano all\'altra','Rotola da pancia a schiena (poi il contrario)','A pancia in giù si solleva sulle braccia tese','Lallazione (ba-ba, ma-ma) e risate piene','Si gira quando lo chiami per nome'],
     acts:[
@@ -393,7 +393,6 @@ const FACTS = [
   { t:'Solo circa 3 bambini su 10 arrivano ai 30 minuti al giorno raccomandati.', s:'studio australiano, 2020' },
   { t:'Un limite: stare a pancia in giù migliora soprattutto i movimenti che si fanno in quella posizione, e non è dimostrato che prevenga la testa piatta.', s:'rassegna degli studi, rivista Infant Behavior and Development, 2023' },
   { t:'Quando è sveglio, non più di un\'ora di fila legato in passeggino, ovetto o seggiolino. E nessuno schermo sotto l\'anno.', s:'linee guida dell\'Organizzazione Mondiale della Sanità, 2019' },
-  { t:'Quasi tutti questi studi osservano i bambini senza intervenire: dicono che tempo a pancia in giù e sviluppo vanno insieme, non dimostrano che uno causi l\'altro.', s:'nota sul metodo degli studi citati' },
 ];
 const EVIDENCE = [
   { t:'Più tempo a pancia in giù va insieme a uno sviluppo motorio migliore e a rotolare, strisciare e gattonare prima.', s:'revisione di 16 studi su 4.237 bambini, rivista Pediatrics, 2020' },
@@ -403,10 +402,10 @@ const EVIDENCE = [
   { t:'Non è dimostrato che prevenga la testa piatta, e migliora soprattutto i movimenti che si fanno a pancia in giù.', s:'rassegna degli studi, rivista Infant Behavior and Development, 2023' },
 ];
 const PHASE_TIPS = {
-  'Avambracci e giochi a turno': {
+  'Si solleva e gioca con te': {
     how:['Portalo a pancia in giù facendolo rotolare dal fianco, non appoggiandolo di colpo','Gomiti sotto le spalle, avambracci a terra','Gioco o il tuo viso all\'altezza dei suoi occhi, non sul tappeto','Tante sessioni brevi: dopo ogni cambio e a ogni risveglio','Se si lamenta, cambia gioco o posizione prima di tirarlo su'],
     avoid:['Metterlo seduto tra i cuscini: il tronco non è pronto','Tirarlo su dalle braccia per farlo sedere','Lasciarlo solo su letto, divano o fasciatoio: si sposta scalciando','Più di un\'ora di fila da sveglio in sdraietta, ovetto o seggiolino','Braccia bloccate nel sacco nanna: ora che prova a girarsi devono restare libere','Schermi, anche i video per neonati'] },
-  'Afferrare e rotolare': {
+  'Afferra e rotola': {
     how:['Gioco di lato, appena fuori portata: è da lì che parte la rotolata','Lascia che finisca il movimento da solo, anche se ci mette tempo','Alterna i lati: gioco e voce una volta a destra, una a sinistra','Seduto solo in braccio o con te dietro, pochi minuti','Pavimento libero: più spazio ha, più prova a spostarsi'],
     avoid:['Girello e seggiolini a molla: non lo fanno camminare prima e tolgono tempo a terra','Seggiolini che lo tengono seduto prima che ci riesca da solo','Girarlo tu appena resta bloccato sulla pancia: dagli qualche secondo','Oggetti piccoli a terra: ora afferra e porta tutto alla bocca','Lasciarlo solo in alto, anche per un attimo: rotola','Schermi'] },
   'Oltre i 6 mesi': {
@@ -633,7 +632,7 @@ function render(){
     const dt=dayIndex(today()), pt=phaseFor(dt), tips=PHASE_TIPS[pt.name]||{how:[],avoid:[]};
     const f=FACTS[((dt%FACTS.length)+FACTS.length)%FACTS.length];
     h+=`<div class="hero"><h1>Fase: ${pt.name}</h1><p class="muted">Alan ha ${ageText(dt)}</p></div>`;
-    h+=`<section><h2>La nozione di oggi</h2><div class="fact"><p>${esc(f.t)}</p><div class="src">Fonte: ${esc(f.s)}</div></div></section>`;
+    h+=`<section><h2>Lo sapevi? Dagli studi sul tummy time</h2><div class="fact"><p>${esc(f.t)}</p><div class="src">Fonte: ${esc(f.s)}</div></div></section>`;
     h+=`<section class="info"><h2>Questa fase</h2><p>${esc(pt.intro)}</p>
       <h3>Cosa puoi iniziare a vedere</h3><ul>${pt.expect.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
     if(tips.how.length) h+=`<section class="info"><h2>Tummy time: come farlo bene adesso</h2><ul>${tips.how.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
