@@ -254,10 +254,10 @@ const DAYS = ['dom','lun','mar','mer','gio','ven','sab'];
 const MONTHS = ['gen','feb','mar','apr','mag','giu','lug','ago','set','ott','nov','dic'];
 
 const BASE = [
-  { id:'faccia', t:'Faccia a faccia', s:'Parli, sorridi, fai una pausa e aspetti la sua risposta' },
-  { id:'voce', t:'Lettura o canto', s:'Anche 5 minuti, con la voce che cambia tono' },
+  { id:'faccia', t:'Faccia a faccia', s:'Gli parli, sorridi, poi aspetti che risponda lui' },
+  { id:'voce', t:'Lettura o canto', s:'Anche 5 minuti, cambiando il tono della voce' },
   { id:'aria', t:'Aria aperta', s:'Passeggiata, luce e suoni nuovi' },
-  { id:'lato', t:'Lato cambiato', s:'Biberon, lettino e da che parte gli parli' },
+  { id:'lato', t:'Cambia lato', s:'Biberon, lettino e voce: una volta da destra, una da sinistra' },
 ];
 
 const PHASES = [
@@ -302,47 +302,47 @@ const PHASES = [
     ]},
   { min:105, max:132, name:'Avambracci e giochi a turno', goal:30,
     intro:'Verso i 4 mesi: si spinge sugli avambracci, colpisce i giochi, ride, tiene la testa stabile. Giochi di scambio come il cucù diventano un successo.',
-    expect:['A pancia in giù si spinge sugli avambracci','Colpisce o "sventola" verso un gioco appeso','Testa stabile quando lo tieni in braccio','Ride e cerca il tuo sguardo per giocare','Porta tutto alla bocca'],
+    expect:['A pancia in giù si solleva sugli avambracci','Dà colpetti a un gioco appeso','Testa stabile quando lo tieni in braccio','Ride e cerca il tuo sguardo per giocare','Porta tutto alla bocca'],
     acts:[
-      { t:'Gioco da colpire', h:'Un gioco appeso o tenuto a portata di braccio: lascia che lo colpisca, poi riposizionalo.', w:'Dal colpire all\'afferrare.' },
-      { t:'Più in alto sugli avambracci', h:'Tummy time con il gioco un po\' più alto del solito, per spingersi sugli avambracci.', w:'Forza di spalle e tronco.' },
-      { t:'Cucù', h:'Nascondi il viso con le mani o un telo leggero: "dov\'è papà?"… "eccolo!"', w:'Attesa, sorpresa e turni.' },
-      { t:'Gioco di lato sul tappetone', h:'Oggetto di lato, appena oltre la portata: lo invita a girarsi sul fianco. Niente spinte, al massimo un aiuto leggero all\'anca.', w:'Prerotolamento guidato dal suo interesse.' },
-      { t:'Offrire a metà strada', h:'Un anello o gioco morbido a metà strada tra voi: aspetta che allunghi la mano prima di darglielo.', w:'Raggiungere è una decisione sua.' },
-      { t:'Imita e aggiungi', h:'Imita i suoi suoni, poi aggiungine uno nuovo ("ba", "ma") e aspetta.', w:'Espande il repertorio nei turni.' },
-      { t:'Libro con figure grandi', h:'Nomina le cose, lascialo toccare e stropicciare le pagine (meglio di stoffa).', w:'Lettura come esplorazione.' },
-      { t:'Texture alla bocca', h:'Giochi puliti di materiali diversi (stoffa, silicone, legno liscio) da portare alla bocca.', w:'La bocca è il suo sensore migliore.' },
-      { t:'Gioco sul fianco', h:'Sdraiato su un lato, la tua mano o un asciugamano arrotolato dietro la schiena, un gioco davanti. Un paio di minuti, poi cambia lato.', w:'È la posizione di mezzo della rotolata: più la conosce, prima la trova da solo.' },
-      { t:'Dalla schiena al fianco', h:'Sulla schiena: sposta un gioco da sopra il viso fino a terra accanto alla testa. Quando si gira a guardarlo, piega la gamba opposta e portala piano sopra l\'altra. Fermati sul fianco, il resto lo fa lui. 3–4 volte per lato.', w:'Gli fa sentire lo spostamento del peso, senza forzare.' },
-      { t:'Testa su', h:'A pancia in giù, gomiti sotto le spalle. Sdraiati davanti a lui o tieni il gioco all\'altezza dei suoi occhi, non a terra: deve guardare avanti, non il tappeto.', w:'Testa alta e petto sollevato vengono prima della rotolata.' },
-      { t:'Palla di lato', h:'A pancia in giù, la palla all\'altezza della spalla, appena oltre le dita. Alterna destra e sinistra.', w:'Per prenderla sposta il peso su un braccio: da lì parte la rotolata.' },
-      { t:'Telecronaca', h:'Mentre lo cambi, lo vesti o cucini, racconta ad alta voce quello che fai e quello che guarda lui.', w:'Tante parole rivolte a lui, dentro la giornata normale.' },
+      { t:'Gioco da colpire', h:'Un gioco appeso o tenuto a portata di braccio: lascia che lo colpisca, poi riposizionalo.', w:'Prima impara a colpire, poi ad afferrare.' },
+      { t:'Più in alto sugli avambracci', h:'A pancia in giù, tieni il gioco un po\' più in alto del solito: per guardarlo deve sollevarsi.', w:'Rinforza spalle e schiena.' },
+      { t:'Cucù', h:'Nascondi il viso con le mani o un telo leggero: "dov\'è papà?"… "eccolo!"', w:'Impara ad aspettare e che dopo tocca a lui.' },
+      { t:'Gioco di lato sul tappetone', h:'Sulla schiena, metti un gioco di lato, appena fuori dalla sua portata. Non spingerlo: al massimo accompagna piano il fianco.', w:'Si gira perché vuole il gioco: è il primo passo per rotolare.' },
+      { t:'Offrire a metà strada', h:'Un anello o gioco morbido a metà strada tra voi: aspetta che allunghi la mano prima di darglielo.', w:'Impara ad allungare la mano per prendere quello che vuole.' },
+      { t:'Imita e aggiungi', h:'Imita i suoi suoni, poi aggiungine uno nuovo ("ba", "ma") e aspetta.', w:'Così impara suoni nuovi, uno alla volta.' },
+      { t:'Libro con figure grandi', h:'Nomina le cose, lascialo toccare e stropicciare le pagine (meglio di stoffa).', w:'Per lui leggere è toccare e guardare.' },
+      { t:'Materiali diversi alla bocca', h:'Giochi puliti di stoffa, silicone o legno liscio, da portare alla bocca.', w:'Con la bocca capisce com\'è fatto un oggetto.' },
+      { t:'Gioco sul fianco', h:'Sdraiato su un lato, la tua mano o un asciugamano arrotolato dietro la schiena, un gioco davanti. Un paio di minuti, poi cambia lato.', w:'Per rotolare si passa dal fianco: più conosce questa posizione, prima ci arriva da solo.' },
+      { t:'Dalla schiena al fianco', h:'Sulla schiena: sposta un gioco da sopra il viso fino a terra accanto alla testa. Quando si gira a guardarlo, piega la gamba opposta e portala piano sopra l\'altra. Fermati sul fianco, il resto lo fa lui. 3–4 volte per lato.', w:'Sente come si sposta il corpo quando si gira, senza essere forzato.' },
+      { t:'Testa su', h:'A pancia in giù, gomiti sotto le spalle. Sdraiati davanti a lui o tieni il gioco all\'altezza dei suoi occhi, non a terra: deve guardare avanti, non il tappeto.', w:'Prima di rotolare deve saper tenere su testa e petto.' },
+      { t:'Palla di lato', h:'A pancia in giù, la palla all\'altezza della spalla, appena oltre le dita. Alterna destra e sinistra.', w:'Per prenderla si appoggia su un braccio solo: è così che inizia a rotolare.' },
+      { t:'Telecronaca', h:'Mentre lo cambi, lo vesti o cucini, racconta ad alta voce quello che fai e quello che guarda lui.', w:'Più parole sente rivolte a lui, meglio impara a parlare.' },
     ]},
   { min:133, max:181, name:'Afferrare e rotolare', goal:40,
-    intro:'Da 4 mesi e mezzo verso i 6: afferra, passa da una mano all\'altra, rotola, sillabe. Il tummy time può salire oltre i 30 minuti, se lo gradisce.',
-    expect:['Afferra un gioco a portata e lo passa di mano','Rotola da pancia a schiena (poi il contrario)','A pancia in giù si solleva sulle braccia tese','Sillabe ripetute, risate piene','Si gira quando lo chiami per nome'],
+    intro:'Tra 4 mesi e mezzo e 6: afferra i giochi, li passa da una mano all\'altra, rotola e inizia con le sillabe. Il tempo a pancia in giù può superare i 30 minuti, se gli piace.',
+    expect:['Afferra un gioco vicino e lo passa da una mano all\'altra','Rotola da pancia a schiena (poi il contrario)','A pancia in giù si solleva sulle braccia tese','Ripete sillabe (ba-ba, ma-ma) e ride forte','Si gira quando lo chiami per nome'],
     acts:[
-      { t:'Passare di mano', h:'Un gioco leggero: aspetta che lo afferri, poi offrine un secondo dalla stessa parte.', w:'Coordinazione delle due mani.' },
-      { t:'Rotolamento assistito', h:'Gioco di lato, aiuto leggero all\'anca verso il fianco, mai tirando dalle braccia.', w:'Il rotolamento arriva da qui.' },
-      { t:'Braccia tese', h:'Tummy time con gioco appena fuori portata, un po\' in alto.', w:'Spinta sulle braccia, poi lo "aeroplanino".' },
-      { t:'Sillabe a turno', h:'"Ba-ba", "ma-ma", pausa. Imita quello che fa lui e aggiungi.', w:'Lallazione in arrivo.' },
-      { t:'Gioco mezzo nascosto', h:'Copri un gioco con un telo lasciandone un pezzo visibile: aspetta che lo cerchi.', w:'Inizio della permanenza dell\'oggetto.' },
-      { t:'Il suo nome', h:'Chiamalo per nome da fuori vista e aspetta che si giri, poi festeggia.', w:'Riconoscere il proprio nome.' },
-      { t:'Seduto in braccio', h:'Seduto appoggiato al tuo corpo con un gioco davanti. Mai da solo tra i cuscini.', w:'Tronco attivo, con te come schienale.' },
-      { t:'Gioco sul fianco', h:'Sdraiato su un lato con un gioco davanti, la tua mano dietro la schiena solo se serve. Cambia lato.', w:'La posizione di mezzo della rotolata.' },
-      { t:'Dalla schiena alla pancia', h:'Sulla schiena: gioco che scende di lato fino a terra, gamba opposta piegata e portata sopra l\'altra. Se il braccio resta sotto, aspetta qualche secondo prima di liberarlo.', w:'Impara a finire la rotolata e a tirare fuori il braccio.' },
-      { t:'Dalla pancia alla schiena', h:'A pancia in giù, gioco di lato e un po\' in alto: alza la testa, gira lo sguardo e il peso della testa lo porta sulla schiena.', w:'Di solito è la prima rotolata che arriva.' },
-      { t:'Seduto a treppiede', h:'Dai 5 mesi circa: seduto a terra appoggiato sulle sue mani, tu dietro di lui, pochi minuti. Mai lasciato da solo.', w:'Primo equilibrio da seduto, con te come rete.' },
-      { t:'Oggetti diversi', h:'Tre o quattro oggetti sicuri di forme e materiali diversi, uno alla volta: lascia che li prenda, li giri e li porti alla bocca.', w:'Afferrare e confrontare è il suo modo di studiare.' },
-      { t:'Telecronaca', h:'Racconta ad alta voce quello che fai e quello che guarda lui, durante cambio, pappa e passeggiata.', w:'Tante parole rivolte a lui, dentro la giornata normale.' },
+      { t:'Passare di mano', h:'Un gioco leggero: aspetta che lo afferri, poi offrine un secondo dalla stessa parte.', w:'Impara a usare le due mani insieme.' },
+      { t:'Aiuto a rotolare', h:'Sulla schiena, gioco di lato. Accompagna piano il fianco finché è girato a metà. Mai tirarlo dalle braccia.', w:'Sente il movimento e poi lo ripete da solo.' },
+      { t:'Braccia tese', h:'A pancia in giù, gioco davanti a lui, un po\' in alto e appena fuori portata.', w:'Per guardarlo si solleva sulle mani a braccia dritte.' },
+      { t:'Sillabe a turno', h:'Di\' "ba-ba" o "ma-ma" e fai una pausa. Se risponde, ripeti il suo suono e aggiungine uno.', w:'Sono le prove generali delle prime parole.' },
+      { t:'Gioco mezzo nascosto', h:'Copri un gioco con un telo lasciandone un pezzo visibile: aspetta che lo cerchi.', w:'Capisce che una cosa esiste anche quando non la vede.' },
+      { t:'Il suo nome', h:'Chiamalo per nome da fuori vista e aspetta che si giri, poi festeggia.', w:'Impara che quel suono è lui.' },
+      { t:'Seduto in braccio', h:'Seduto appoggiato al tuo corpo con un gioco davanti. Mai da solo tra i cuscini.', w:'Allena la schiena a stare dritta, con te come appoggio.' },
+      { t:'Gioco sul fianco', h:'Sdraiato su un lato con un gioco davanti, la tua mano dietro la schiena solo se serve. Cambia lato.', w:'Per rotolare si passa dal fianco.' },
+      { t:'Dalla schiena alla pancia', h:'Sulla schiena: porta un gioco di lato fino a terra. Piega la gamba del lato opposto e portala sopra l\'altra. Se il braccio resta sotto, aspetta qualche secondo prima di aiutarlo.', w:'Impara a completare il giro e a liberare il braccio da solo.' },
+      { t:'Dalla pancia alla schiena', h:'A pancia in giù, gioco di lato e un po\' in alto. Per guardarlo alza e gira la testa, e il peso lo fa cadere sulla schiena.', w:'Di solito è il primo modo in cui rotola.' },
+      { t:'Seduto sulle sue mani', h:'Dai 5 mesi circa: seduto a terra, appoggiato in avanti sulle sue mani, tu dietro di lui. Pochi minuti, mai da solo.', w:'Prime prove di equilibrio da seduto, con te pronto a prenderlo.' },
+      { t:'Oggetti diversi', h:'Tre o quattro oggetti sicuri di forme e materiali diversi, uno alla volta: lascia che li prenda, li giri e li porti alla bocca.', w:'Toccando cose diverse impara a distinguerle.' },
+      { t:'Telecronaca', h:'Racconta ad alta voce quello che fai e quello che guarda lui, durante cambio, pappa e passeggiata.', w:'Più parole sente rivolte a lui, meglio impara a parlare.' },
     ]},
   { min:182, max:9999, name:'Oltre i 6 mesi', goal:40,
     intro:'Il piano copre i primi 6 mesi. Da qui cambiano i giochi: seduto, oggetti da esplorare, primi spostamenti.',
-    expect:['Sta seduto con appoggio e poi da solo','Afferra con tutta la mano, passa oggetti','Lallazione varia, risponde al nome'],
+    expect:['Sta seduto con appoggio e poi da solo','Afferra con tutta la mano e passa gli oggetti','Ripete sillabe diverse e si gira al suo nome'],
     acts:[
       { t:'Gioco da seduto', h:'Seduto con appoggio, un gioco davanti da afferrare e battere.', w:'' },
       { t:'Nascondino con il gioco', h:'Nascondi del tutto un gioco sotto un telo e aspetta.', w:'' },
-      { t:'Sillabe a turno', h:'Dialogo di sillabe, imita e aggiungi.', w:'' },
+      { t:'Sillabe a turno', h:'Ripeti le sue sillabe e aggiungine una nuova.', w:'' },
     ]},
 ];
 
@@ -364,13 +364,13 @@ const MILESTONES = [
     { id:'testa_stabile', t:'Testa stabile quando lo tieni in braccio', r:'' },
     { id:'bocca', t:'Porta le mani alla bocca', r:'' },
     { id:'tiene', t:'Tiene un gioco messo in mano', r:'' },
-    { id:'colpisce', t:'Colpisce o sventola verso i giochi', r:'' },
-    { id:'avambracci', t:'Si spinge sugli avambracci a pancia in giù', r:'' },
+    { id:'colpisce', t:'Dà colpetti ai giochi appesi', r:'' },
+    { id:'avambracci', t:'A pancia in giù si solleva sugli avambracci', r:'' },
     { id:'ride', t:'Ride (risatine)', r:'' },
     { id:'mani_guarda', t:'Guarda le proprie mani con interesse', r:'' },
   ]},
   { g:'Verso i 6 mesi', items:[
-    { id:'afferra', t:'Afferra un gioco a portata', r:'' },
+    { id:'afferra', t:'Afferra un gioco vicino', r:'' },
     { id:'passa', t:'Passa un gioco da una mano all\'altra', r:'' },
     { id:'rotola_ps', t:'Rotola da pancia a schiena', r:'' },
     { id:'rotola_sp', t:'Rotola da schiena a pancia', r:'' },
@@ -381,19 +381,19 @@ const MILESTONES = [
 
 /* ---------- nozioni e consigli per fase ---------- */
 const FACTS = [
-  { t:'In una revisione di 16 studi su 4.237 bambini, più tempo a pancia in giù va insieme a uno sviluppo motorio migliore: in particolare rotolare, strisciare e gattonare prima.', s:'Hewitt e colleghi, Pediatrics 2020' },
-  { t:'A 4 mesi non c\'è una soglia magica: ogni minuto in più a pancia in giù si associa a un punteggio motorio un po\' più alto.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
+  { t:'In una revisione di 16 studi su 4.237 bambini, più tempo a pancia in giù va insieme a uno sviluppo motorio migliore: in particolare rotolare, strisciare e gattonare prima.', s:'Hewitt e colleghi, revisione sulla rivista Pediatrics, 2020' },
+  { t:'A 4 mesi non esiste un numero magico: più minuti passa a pancia in giù, meglio va nei test di movimento.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
   { t:'I bambini con lo sviluppo motorio migliore passavano circa 40 minuti al giorno a pancia in giù, divisi in più momenti.', s:'Carson e colleghi, Child: Care, Health and Development 2025' },
-  { t:'Portarlo a pancia in giù facendolo rotolare dal fianco, con le mani ferme sul suo corpo, funziona meglio che appoggiarlo di colpo: dopo una settimana i bambini lo tolleravano di più.', s:'Studio randomizzato su 37 famiglie, Infant Mental Health Journal 2019' },
+  { t:'Portarlo a pancia in giù facendolo rotolare dal fianco, con le mani ferme sul suo corpo, funziona meglio che appoggiarlo di colpo: dopo una settimana i bambini lo tolleravano di più.', s:'studio con 37 famiglie divise in due gruppi, Infant Mental Health Journal, 2019' },
   { t:'È normale che all\'inizio protesti. Numero di sessioni, durata e gradimento crescono da soli mese dopo mese, fino ai 6 mesi.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
-  { t:'Anche leggere conta per il movimento: nei primi 6 mesi più tempo di lettura si associa a punteggi più alti, compresi quelli motori.', s:'Carson e colleghi, IJBNPA 2022' },
+  { t:'Anche leggere conta per il movimento: nei primi 6 mesi i bambini a cui si legge di più vanno meglio nei test di sviluppo, anche in quelli di movimento.', s:'Carson e colleghi, studio su 411 bambini, 2022' },
   { t:'Giocare libero sulla schiena non è tempo perso: i bambini con lo sviluppo motorio migliore ci passavano circa 50 minuti al giorno, oltre al tempo a pancia in giù.', s:'Carson e colleghi, Child: Care, Health and Development 2025' },
-  { t:'A 6 mesi i bambini con più di un\'ora al giorno a pancia in giù avevano punteggi di sviluppo più alti di quelli sotto i 30 minuti.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
-  { t:'Più tempo a pancia in giù nei primi 6 mesi va insieme a stare seduti, gattonare e camminare prima.', s:'Carson e colleghi, IJBNPA 2022' },
-  { t:'Solo circa 3 bambini su 10 arrivano ai 30 minuti al giorno raccomandati.', s:'Studio pilota australiano, Pilot and Feasibility Studies 2020' },
-  { t:'Un limite onesto: il tummy time allena soprattutto le abilità "da pancia in giù", e sulla prevenzione della testa piatta le prove sono deboli.', s:'Rassegna, Infant Behavior and Development 2023' },
-  { t:'Quando è sveglio, non più di un\'ora di fila legato in passeggino, ovetto o seggiolino. E nessuno schermo sotto l\'anno.', s:'Linee guida OMS 2019' },
-  { t:'Quasi tutti questi studi osservano i bambini senza intervenire: dicono che tummy time e sviluppo vanno insieme, non dimostrano che uno causi l\'altro.', s:'nota sul metodo degli studi citati' },
+  { t:'A 6 mesi i bambini con più di un\'ora al giorno a pancia in giù andavano meglio nei test di sviluppo rispetto a quelli sotto i 30 minuti.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
+  { t:'Più tempo a pancia in giù nei primi 6 mesi va insieme a stare seduti, gattonare e camminare prima.', s:'Carson e colleghi, studio su 411 bambini, 2022' },
+  { t:'Solo circa 3 bambini su 10 arrivano ai 30 minuti al giorno raccomandati.', s:'studio australiano, 2020' },
+  { t:'Un limite: stare a pancia in giù migliora soprattutto i movimenti che si fanno in quella posizione, e non è dimostrato che prevenga la testa piatta.', s:'rassegna degli studi, rivista Infant Behavior and Development, 2023' },
+  { t:'Quando è sveglio, non più di un\'ora di fila legato in passeggino, ovetto o seggiolino. E nessuno schermo sotto l\'anno.', s:'linee guida dell\'Organizzazione Mondiale della Sanità, 2019' },
+  { t:'Quasi tutti questi studi osservano i bambini senza intervenire: dicono che tempo a pancia in giù e sviluppo vanno insieme, non dimostrano che uno causi l\'altro.', s:'nota sul metodo degli studi citati' },
 ];
 const EVIDENCE = [
   { t:'Più tempo a pancia in giù va insieme a uno sviluppo motorio migliore e a rotolare, strisciare e gattonare prima.', s:'revisione di 16 studi su 4.237 bambini, rivista Pediatrics, 2020' },
@@ -405,13 +405,13 @@ const EVIDENCE = [
 const PHASE_TIPS = {
   'Avambracci e giochi a turno': {
     how:['Portalo a pancia in giù facendolo rotolare dal fianco, non appoggiandolo di colpo','Gomiti sotto le spalle, avambracci a terra','Gioco o il tuo viso all\'altezza dei suoi occhi, non sul tappeto','Tante sessioni brevi: dopo ogni cambio e a ogni risveglio','Se si lamenta, cambia gioco o posizione prima di tirarlo su'],
-    avoid:['Metterlo seduto tra i cuscini: il tronco non è pronto','Tirarlo su dalle braccia per farlo sedere','Lasciarlo solo su letto, divano o fasciatoio: si sposta scalciando','Più di un\'ora di fila da sveglio in sdraietta, ovetto o seggiolino','Braccia fasciate nel sacco nanna, ora che prova a girarsi','Schermi, anche i video per neonati'] },
+    avoid:['Metterlo seduto tra i cuscini: il tronco non è pronto','Tirarlo su dalle braccia per farlo sedere','Lasciarlo solo su letto, divano o fasciatoio: si sposta scalciando','Più di un\'ora di fila da sveglio in sdraietta, ovetto o seggiolino','Braccia bloccate nel sacco nanna: ora che prova a girarsi devono restare libere','Schermi, anche i video per neonati'] },
   'Afferrare e rotolare': {
     how:['Gioco di lato, appena fuori portata: è da lì che parte la rotolata','Lascia che finisca il movimento da solo, anche se ci mette tempo','Alterna i lati: gioco e voce una volta a destra, una a sinistra','Seduto solo in braccio o con te dietro, pochi minuti','Pavimento libero: più spazio ha, più prova a spostarsi'],
-    avoid:['Girello e jumper: non anticipano il cammino e tolgono tempo a terra','Seggiolini che lo tengono seduto come posto dove stare','Girarlo tu appena resta bloccato sulla pancia: dagli qualche secondo','Oggetti piccoli a terra: ora afferra e porta tutto alla bocca','Lasciarlo solo in alto, anche per un attimo: rotola','Schermi'] },
+    avoid:['Girello e seggiolini a molla: non lo fanno camminare prima e tolgono tempo a terra','Seggiolini che lo tengono seduto prima che ci riesca da solo','Girarlo tu appena resta bloccato sulla pancia: dagli qualche secondo','Oggetti piccoli a terra: ora afferra e porta tutto alla bocca','Lasciarlo solo in alto, anche per un attimo: rotola','Schermi'] },
   'Oltre i 6 mesi': {
-    how:['Seduto a terra con giochi davanti e ai lati','Il tummy time serve ancora: è da lì che parte il gattonamento'],
-    avoid:['Girello','Seggiolone come posto dove stare fuori dai pasti','Oggetti piccoli a portata di mano'] },
+    how:['Seduto a terra con giochi davanti e ai lati','Stare a pancia in giù serve ancora: è da lì che inizia a gattonare'],
+    avoid:['Girello','Seggiolone fuori dai pasti','Oggetti piccoli a portata di mano'] },
 };
 
 /* ---------- stato ---------- */
@@ -542,7 +542,7 @@ function render(){
     const pct=Math.min(100, Math.round(r.t/p.goal*100));
     h+=`<section><div class="tummy ${r.t>=p.goal?'done':''}">
       <div class="head"><div class="big">${r.t}<small> min</small></div>
-        <div class="goal">tummy time<br>obiettivo ${p.goal} min${r.s?`<br>${r.s} ${r.s===1?'sessione':'sessioni'}`:''}</div></div>
+        <div class="goal">a pancia in giù<br>obiettivo ${p.goal} min${r.s?`<br>${r.s} ${r.s===1?'sessione':'sessioni'}`:''}</div></div>
       <div class="bar ${r.t>=p.goal?'done':''}"><div style="width:${pct}%"></div></div>
       <div class="adders">
         <button onclick="addTummy(2)" ${future?'disabled':''}>+2</button>
@@ -550,24 +550,24 @@ function render(){
         <button onclick="addTummy(5)" ${future?'disabled':''}>+5</button>
         <button class="minus" onclick="addTummy(-1)" ${future||r.t===0?'disabled':''} aria-label="Togli un minuto">−</button>
       </div>
-      <p class="hint">Sveglio, sorvegliato, almeno 20–30 minuti dopo la poppata (meglio dopo il cambio o al risveglio). Poche sessioni brevi valgono più di una lunga. Anche sul tuo petto conta.</p>
+      <p class="hint">Da sveglio e con te vicino, 20–30 minuti dopo il pasto. Meglio tante volte brevi che una lunga. Vale anche sdraiato sul tuo petto.</p>
     </div></section>`;
 
     h+=`<section><h2>Gioco libero sulla schiena</h2><div class="read back">
       <div class="cnt">${r.sup||0}</div>
-      <div class="lbl">min oggi<br>riferimento ${BACK_REF}</div>
+      <div class="lbl">min oggi<br>utile: circa ${BACK_REF}</div>
       <button onclick="addBack(5)" ${future?'disabled':''}>+5</button>
       <button onclick="addBack(10)" ${future?'disabled':''}>+10</button>
       <button class="minus" onclick="addBack(-5)" ${future||!(r.sup)?'disabled':''} aria-label="Togli cinque minuti">−</button>
     </div>
-    <p class="small muted" style="margin-top:10px">Sveglio, a pancia in su, braccia e gambe libere, senza sdraietta né palestrina che lo tenga fermo.</p></section>`;
+    <p class="small muted" style="margin-top:10px">Da sveglio, a pancia in su, libero di muovere braccia e gambe. Non vale in sdraietta o seggiolino.</p></section>`;
     h+=`<section><h2>Lettura prima della nanna</h2><div class="read">
       <div class="cnt">${r.l||0}</div>
       <div class="lbl">${(r.l||0)===1?'lettura oggi':'letture oggi'}<br>pisolini e sera</div>
       <button onclick="addRead(1)" ${future?'disabled':''}>+1</button>
       <button class="minus" onclick="addRead(-1)" ${future||!(r.l)?'disabled':''} aria-label="Togli una lettura">−</button>
     </div>
-    <p class="small muted" style="margin-top:10px">Due o tre minuti, voce calma, luce bassa. Lo stesso libro va benissimo: riconoscerlo gli dice che arriva la nanna.</p></section>
+    <p class="small muted" style="margin-top:10px">Due o tre minuti, voce calma, luce bassa. Usa sempre lo stesso libro: riconoscerlo gli fa capire che è ora di dormire.</p></section>
     <section><h2>Ogni giorno</h2><div class="list">`;
     BASE.forEach(b=>{ h+=`<button class="item ${r.b[b.id]?'on':''}" onclick="toggleBase('${b.id}')" ${future?'disabled':''} aria-pressed="${!!r.b[b.id]}">
       <span class="box">${r.b[b.id]?'✓':''}</span><span><span class="t">${b.t}</span><span class="s">${b.s}</span></span></button>`; });
@@ -583,7 +583,7 @@ function render(){
       <button class="swap" onclick="swapExtra()" ${future?'disabled':''}>Un'altra</button></div>
     </div>
     ${doneList.length?`<p class="small" style="margin-top:10px"><b>Fatte oggi:</b> ${doneList.map(esc).join(' · ')}</p>`:''}
-    <p class="small muted" style="margin-top:10px">Se è stanco, agitato o distoglie lo sguardo: stop. Non è un compito, è un'occasione.</p></section>`;
+    <p class="small muted" style="margin-top:10px">Se è stanco, agitato o gira lo sguardo, fermati: si riprova più tardi.</p></section>`;
 
     h+=`<section><h2>Com'è andata</h2>
       <textarea placeholder="Cosa gli è piaciuto, cosa hai notato…" oninput="noteInput(this)" ${future?'disabled':''}>${esc(r.n||'')}</textarea></section>`;
@@ -592,7 +592,7 @@ function render(){
   if(V.tab==='tappe'){
     const done=Object.keys(S.ms).length;
     h+=`<div class="hero"><h1>Tappe</h1><p class="muted">Tocca quando la vedi la prima volta: si segna la data di oggi. ${done?done+' segnate.':''}</p>
-      <p class="small muted">Le finestre normali sono larghe: una tappa che manca non è un problema, una che manca a lungo si chiede al pediatra.</p></div>`;
+      <p class="small muted">Ogni bambino ha i suoi tempi: qualche settimana di ritardo è normale. Se una tappa manca a lungo, chiedi al pediatra.</p></div>`;
     MILESTONES.forEach(g=>{ h+=`<div class="ms-group"><h3>${g.g}</h3>`;
       g.items.forEach(m=>{ const d=S.ms[m.id];
         h+=`<button class="ms ${d?'on':''}" onclick="toggleMs('${m.id}')" aria-pressed="${!!d}">
@@ -610,7 +610,7 @@ function render(){
       const hpx=Math.min(100, Math.round(rr.t/g*100));
       if(d<=today() && d>=START){ tot+=rr.t; n++; if(ok) okDays++; readTot+=(rr.l||0); actTot+=(Array.isArray(rr.done)&&rr.done.length ? rr.done.length : (rr.xd?1:0)); }
       cols+=`<div class="col ${ok?'ok':''} ${iso(d)===iso(today())?'today':''}"><div class="m">${rr.t||''}</div><div class="b"><i style="height:${hpx}%"></i></div><div class="l">${DAYS[d.getDay()]}</div></div>`; });
-    h+=`<div class="hero"><h1>Ultimi 7 giorni</h1><p class="muted">Tummy time per giorno, con l'obiettivo della fase.</p></div>`;
+    h+=`<div class="hero"><h1>Ultimi 7 giorni</h1><p class="muted">Minuti a pancia in giù, giorno per giorno. La barra è piena quando raggiungi l'obiettivo.</p></div>`;
     h+=`<section><div class="week"><div class="wk">${cols}</div><div class="stats">
       <div><b>${n?Math.round(tot/n):0}</b><span>min al giorno</span></div>
       <div><b>${okDays}/${n}</b><span>a obiettivo</span></div>
@@ -621,7 +621,7 @@ function render(){
     days.slice().reverse().filter(d=>d<=today() && d>=START).forEach(d=>{ const rr=S.days[iso(d)]||{}; const g=phaseFor(dayIndex(d)).goal;
       const c=BASE.filter(x=>(rr.b||{})[x.id]).length; const done=Array.isArray(rr.done)?rr.done:[];
       const empty=!(rr.t||rr.sup||rr.l||c||done.length||rr.xd||rr.n);
-      h+=`<div class="day"><div class="dh"><b>${fmtDate(d)}</b><span>${empty?'niente segnato':`pancia ${rr.t||0}/${g} min · schiena ${rr.sup||0} min · ${rr.l||0} ${(rr.l||0)===1?'lettura':'letture'} · ${c}/${BASE.length} base`}</span></div>`;
+      h+=`<div class="day"><div class="dh"><b>${fmtDate(d)}</b><span>${empty?'niente segnato':`pancia ${rr.t||0}/${g} min · schiena ${rr.sup||0} min · ${rr.l||0} ${(rr.l||0)===1?'lettura':'letture'} · abitudini ${c}/${BASE.length}`}</span></div>`;
       if(done.length) h+=`<ul>${done.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
       else if(rr.xd) h+=`<ul><li>Un'attività in più</li></ul>`;
       if(rr.n) h+=`<p class="note">${esc(rr.n)}</p>`;
@@ -636,14 +636,14 @@ function render(){
     h+=`<section><h2>La nozione di oggi</h2><div class="fact"><p>${esc(f.t)}</p><div class="src">Fonte: ${esc(f.s)}</div></div></section>`;
     h+=`<section class="info"><h2>Questa fase</h2><p>${esc(pt.intro)}</p>
       <h3>Cosa puoi iniziare a vedere</h3><ul>${pt.expect.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
-    if(tips.how.length) h+=`<section class="info"><h2>Come farlo bene adesso</h2><ul>${tips.how.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
+    if(tips.how.length) h+=`<section class="info"><h2>A pancia in giù: come farlo bene adesso</h2><ul>${tips.how.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
     if(tips.avoid.length) h+=`<section class="info"><h2>Da evitare in questa fase</h2><ul>${tips.avoid.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
-    h+=`<section class="info"><h2>Cosa dicono gli studi</h2><ul class="ev">${EVIDENCE.map(e=>`<li>${esc(e.t)}<span>Fonte: ${esc(e.s)}</span></li>`).join('')}</ul>
+    h+=`<section class="info"><h2>Cosa dicono gli studi</h2><p class="small muted">Tummy time è il nome inglese del tempo che il bambino passa sveglio a pancia in giù.</p><ul class="ev">${EVIDENCE.map(e=>`<li>${esc(e.t)}<span>Fonte: ${esc(e.s)}</span></li>`).join('')}</ul>
       <p class="small muted">Quasi tutti osservano i bambini senza intervenire: mostrano che le due cose vanno insieme, non che una causi l'altra.</p></section>`;
     h+=`<section class="info"><h2>Le fasi</h2><div class="phases">`;
     PHASES.filter(ph=>ph.max>=dayIndex(START)).forEach(ph=>{ const a=addDays(BIRTH,ph.min), b=addDays(BIRTH,Math.min(ph.max,181));
       h+=`<div class="${ph===pt?'now':''}"><span style="color:inherit;white-space:normal">${ph.name}</span><span>${ph.max>=9999?'dal '+fmtShort(iso(a)):fmtShort(iso(a))+' – '+fmtShort(iso(b))} · ${ph.goal} min</span></div>`; });
-    h+=`</div><p class="small muted" style="margin-top:10px">L'obiettivo cresce con la fase: 30 minuti è il minimo indicato dall'OMS, circa 40 è la quantità che negli studi si associa ai risultati migliori.</p></section>`;
+    h+=`</div><p class="small muted" style="margin-top:10px">I minuti sono l'obiettivo giornaliero a pancia in giù. 30 è il minimo indicato dall'Organizzazione Mondiale della Sanità; circa 40 è quanto facevano i bambini con lo sviluppo migliore negli studi.</p></section>`;
     h+=`<section class="info"><h2>I dati</h2><p class="small">Quello che segni resta su questo telefono. Con la freccia in alto torni ai giorni passati per completare qualcosa.</p></section>`;
   }
 
