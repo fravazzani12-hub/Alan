@@ -651,11 +651,24 @@ function render(){
     .map(t=>`<button class="${V.tab===t[0]?'on':''}" onclick="setTab('${t[0]}')"><span>${t[1]}</span>${t[2]}</button>`).join('');
 }
 
+/* ---------- aggiornamento ----------
+   GitHub Pages e Safari tengono la pagina in cache per una decina di minuti. All'avvio si scarica la copia
+   fresca e si confronta BUILD: se è diversa, si ricarica da un indirizzo nuovo, che salta la cache.
+   A OGNI MODIFICA DI QUESTO FILE CAMBIA BUILD (data e ora vanno bene). */
+const BUILD='2026-12-27T10:50';
+function checkUpdate(){
+  if(location.protocol==='file:') return;
+  fetch('./index.html?t='+Date.now(), {cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m=/const BUILD='([^']+)'/.exec(t);
+    if(m && m[1]!==BUILD) location.replace('./?v='+encodeURIComponent(m[1]));
+  }).catch(()=>{});
+}
 /* ---------- avvio ---------- */
 loadLocal();
 render();
 if(window.claude && window.claude.use) initDb();
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) render(); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden){ render(); checkUpdate(); } });
+checkUpdate();
 </script>
 </body>
 </html>
