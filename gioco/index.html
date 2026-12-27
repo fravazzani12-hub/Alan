@@ -137,8 +137,6 @@
   .wk .col.today .b{ outline:2px solid var(--accent); outline-offset:1px; }
   .wk .col .l{ font-size:12px; color:var(--muted); font-weight:700; }
   .wk .col .m{ font-size:12px; font-weight:800; }
-  .dots{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:8px; }
-  .dots span{ text-align:center; font-size:12px; color:var(--muted); }
   .stats{ display:flex; gap:18px; margin-top:12px; padding-top:12px; border-top:1px solid var(--line); }
   .stats b{ display:block; font-size:22px; font-weight:800; line-height:1.1; }
   .stats span{ font-size:13px; color:var(--muted); }
@@ -216,10 +214,22 @@
   .read button{ height:48px; padding:0 16px; border-radius:10px; font-weight:800; background:var(--accent); color:var(--accent-ink); }
   .read button.minus{ width:48px; padding:0; background:var(--surface); color:var(--ink); border:1px solid var(--line); }
   .read button[disabled]{ opacity:.45; }
-  .books{ display:flex; flex-direction:column; }
-  .books div{ padding:9px 0; border-bottom:1px solid var(--line); }
-  .books b{ display:block; }
-  .books span{ font-size:14px; color:var(--muted); }
+  /* niente scorrimento laterale: le colonne della griglia possono restringersi */
+  main{ overflow-x:clip; }
+  .wk .col{ min-width:0; }
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+  .stats > div{ min-width:0; }
+  .stats span{ font-size:12px; display:block; }
+  .recap .day{ padding:12px 0; border-top:1px solid var(--line); }
+  .recap .day:first-child{ border-top:0; padding-top:0; }
+  .recap .dh{ display:flex; flex-wrap:wrap; justify-content:space-between; gap:2px 12px; align-items:baseline; }
+  .recap .dh span{ font-size:13px; color:var(--muted); }
+  .recap ul{ margin:6px 0 0; padding-left:20px; font-size:15px; }
+  .recap .note{ margin:6px 0 0; font-size:14px; color:var(--muted); }
+  .fact{ background:var(--accent-soft); border:1px solid var(--line); border-radius:14px; padding:16px; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); }
+  .fact p{ margin:0; font-size:18px; line-height:1.4; }
+  .fact .src{ margin-top:10px; font-size:12px; color:var(--muted); }
+  .ev li span{ display:block; font-size:12px; color:var(--muted); }
 
   /* sfondo nebulosa fisso + superfici in vetro */
   body::before{ content:""; position:fixed; inset:0; z-index:-1; pointer-events:none; background-image:var(--nebula); background-repeat:no-repeat; }
@@ -326,7 +336,7 @@ const PHASES = [
       { t:'Telecronaca', h:'Racconta ad alta voce quello che fai e quello che guarda lui, durante cambio, pappa e passeggiata.', w:'Tante parole rivolte a lui, dentro la giornata normale.' },
     ]},
   { min:182, max:9999, name:'Oltre i 6 mesi', goal:40,
-    intro:'Il piano arriva fino ai 6 mesi. Da qui cambiano i giochi (seduto, oggetti, svezzamento): chiedi a Claude di aggiornarlo.',
+    intro:'Il piano copre i primi 6 mesi. Da qui cambiano i giochi: seduto, oggetti da esplorare, primi spostamenti.',
     expect:['Sta seduto con appoggio e poi da solo','Afferra con tutta la mano, passa oggetti','Lallazione varia, risponde al nome'],
     acts:[
       { t:'Gioco da seduto', h:'Seduto con appoggio, un gioco davanti da afferrare e battere.', w:'' },
@@ -367,6 +377,41 @@ const MILESTONES = [
     { id:'sillabe', t:'Sillabe ripetute (ba-ba, ma-ma)', r:'' },
   ]},
 ];
+
+/* ---------- nozioni e consigli per fase ---------- */
+const FACTS = [
+  { t:'In una revisione di 16 studi su 4.237 bambini, più tempo a pancia in giù va insieme a uno sviluppo motorio migliore: in particolare rotolare, strisciare e gattonare prima.', s:'Hewitt e colleghi, Pediatrics 2020' },
+  { t:'A 4 mesi non c\'è una soglia magica: ogni minuto in più a pancia in giù si associa a un punteggio motorio un po\' più alto.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
+  { t:'La quantità che negli studi si associa ai risultati migliori è intorno ai 40 minuti al giorno, divisi in più momenti.', s:'Carson e colleghi, Child: Care, Health and Development 2025' },
+  { t:'Portarlo a pancia in giù facendolo rotolare dal fianco, con le mani ferme sul suo corpo, funziona meglio che appoggiarlo di colpo: dopo una settimana i bambini lo tolleravano di più.', s:'Studio randomizzato su 37 famiglie, Infant Mental Health Journal 2019' },
+  { t:'È normale che all\'inizio protesti. Numero di sessioni, durata e gradimento crescono da soli mese dopo mese, fino ai 6 mesi.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
+  { t:'Anche leggere conta per il movimento: nei primi 6 mesi più tempo di lettura si associa a punteggi più alti, compresi quelli motori.', s:'Carson e colleghi, IJBNPA 2022' },
+  { t:'Giocare libero sulla schiena non è tempo perso: nella combinazione migliore trovata dagli studi ci sono anche circa 50 minuti al giorno a pancia in su.', s:'Carson e colleghi, Child: Care, Health and Development 2025' },
+  { t:'A 6 mesi i bambini con più di un\'ora al giorno a pancia in giù avevano punteggi di sviluppo più alti di quelli sotto i 30 minuti.', s:'Zhang e colleghi, European Journal of Pediatrics 2022' },
+  { t:'Più tempo a pancia in giù nei primi 6 mesi va insieme a stare seduti, gattonare e camminare prima.', s:'Carson e colleghi, IJBNPA 2022' },
+  { t:'Solo circa 3 bambini su 10 arrivano ai 30 minuti al giorno raccomandati.', s:'Studio pilota australiano, Pilot and Feasibility Studies 2020' },
+  { t:'Un limite onesto: il tummy time allena soprattutto le abilità "da pancia in giù", e sulla prevenzione della testa piatta le prove sono deboli.', s:'Rassegna, Infant Behavior and Development 2023' },
+  { t:'Quando è sveglio, non più di un\'ora di fila legato in passeggino, ovetto o seggiolino. E nessuno schermo sotto l\'anno.', s:'Linee guida OMS 2019' },
+  { t:'Quasi tutti questi studi sono osservazionali: dicono che tummy time e sviluppo vanno insieme, non dimostrano che uno causi l\'altro.', s:'Nota sul metodo' },
+];
+const EVIDENCE = [
+  { t:'Più tempo a pancia in giù va insieme a uno sviluppo motorio migliore e a rotolare, strisciare e gattonare prima.', s:'16 studi, 4.237 bambini · Pediatrics 2020' },
+  { t:'L\'effetto cresce con i minuti: a 4 mesi sul movimento, a 6 mesi su tutte le aree dello sviluppo.', s:'European Journal of Pediatrics 2022' },
+  { t:'La quantità associata ai risultati migliori è intorno ai 40 minuti al giorno, con circa 50 di gioco libero sulla schiena.', s:'Child: Care, Health and Development 2025' },
+  { t:'Arrivare a pancia in giù rotolando dal fianco, con mani ferme sul corpo, lo fa tollerare di più.', s:'Studio randomizzato · Infant Mental Health Journal 2019' },
+  { t:'Sulla testa piatta le prove sono deboli, e i benefici riguardano soprattutto le abilità da pancia in giù.', s:'Infant Behavior and Development 2023' },
+];
+const PHASE_TIPS = {
+  'Avambracci e giochi a turno': {
+    how:['Portalo a pancia in giù facendolo rotolare dal fianco, non appoggiandolo di colpo','Gomiti sotto le spalle, avambracci a terra','Gioco o il tuo viso all\'altezza dei suoi occhi, non sul tappeto','Tante sessioni brevi: dopo ogni cambio e a ogni risveglio','Se si lamenta, cambia gioco o posizione prima di tirarlo su'],
+    avoid:['Metterlo seduto tra i cuscini: il tronco non è pronto','Tirarlo su dalle braccia per farlo sedere','Lasciarlo solo su letto, divano o fasciatoio: si sposta scalciando','Più di un\'ora di fila da sveglio in sdraietta, ovetto o seggiolino','Braccia fasciate nel sacco nanna, ora che prova a girarsi','Schermi, anche i video per neonati'] },
+  'Afferrare e rotolare': {
+    how:['Gioco di lato, appena fuori portata: è da lì che parte la rotolata','Lascia che finisca il movimento da solo, anche se ci mette tempo','Alterna i lati: gioco e voce una volta a destra, una a sinistra','Seduto solo in braccio o con te dietro, pochi minuti','Pavimento libero: più spazio ha, più prova a spostarsi'],
+    avoid:['Girello e jumper: non anticipano il cammino e tolgono tempo a terra','Seggiolini che lo tengono seduto come posto dove stare','Girarlo tu appena resta bloccato sulla pancia: dagli qualche secondo','Oggetti piccoli a terra: ora afferra e porta tutto alla bocca','Lasciarlo solo in alto, anche per un attimo: rotola','Schermi'] },
+  'Oltre i 6 mesi': {
+    how:['Seduto a terra con giochi davanti e ai lati','Il tummy time serve ancora: è da lì che parte il gattonamento'],
+    avoid:['Girello','Seggiolone come posto dove stare fuori dai pasti','Oggetti piccoli a portata di mano'] },
+};
 
 /* ---------- stato ---------- */
 const LS = 'alan-piano-v1';
@@ -464,7 +509,7 @@ function toggleMs(mid){
   S.ms[mid]=iso(today()); toast('Segnato oggi'); touchMs(); buzz(); render();
 }
 function removeMs(mid){ delete S.ms[mid]; V.askMs=null; touchMs(); buzz(); render(); toast('Tappa tolta'); }
-function go(n){ let d = n===0 ? today() : addDays(V.date,n); if(d<START) d=START; V.date=d; render(); }
+function go(n){ let d = n===0 ? today() : addDays(V.date,n); if(d<START) d=START; if(d>today()) d=today(); V.date=d; render(); }
 function setTab(t){ V.tab=t; render(); window.scrollTo(0,0); }
 let toastT=null;
 function toast(m){ const el=document.getElementById('toast'); el.textContent=m; el.classList.add('show'); clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),1600); }
@@ -481,7 +526,7 @@ function render(){
       <button class="nav" onclick="go(-1)" aria-label="Giorno precedente" ${V.date<=START?'disabled':''}>‹</button>
       <div class="date"><div class="d">${fmtDate(V.date)}</div>
         ${isToday ? '<span class="chip">oggi</span>' : '<button class="chip ghost" onclick="go(0)">torna a oggi</button>'}</div>
-      <button class="nav" onclick="go(1)" aria-label="Giorno successivo">›</button>
+      <button class="nav" onclick="go(1)" aria-label="Giorno successivo" ${V.date>=today()?'disabled':''}>›</button>
     </div>`;
   }
 
@@ -548,78 +593,47 @@ function render(){
 
   if(V.tab==='settimana'){
     const days=[]; for(let i=6;i>=0;i--) days.push(addDays(V.date,-i));
-    let tot=0, n=0, okDays=0, baseTot=0, readTot=0;
-    h+=`<div class="hero"><h1>Ultimi 7 giorni</h1><p class="muted">Tummy time per giorno, con l'obiettivo della fase.</p></div>`;
-    h+=`<section><div class="week"><div class="wk">`;
+    let tot=0, n=0, okDays=0, readTot=0, actTot=0;
+    let cols='';
     days.forEach(d=>{ const rr=S.days[iso(d)]||{t:0,b:{}}; const g=phaseFor(dayIndex(d)).goal; const ok=rr.t>=g;
-      const hpx=Math.min(100, Math.round(rr.t/g*100)); if(d<=today() && d>=START){ tot+=rr.t; n++; if(ok) okDays++; }
-      baseTot+=Object.values(rr.b||{}).filter(Boolean).length; readTot+=(rr.l||0);
-      h+=`<div class="col ${ok?'ok':''} ${iso(d)===iso(today())?'today':''}"><div class="m">${rr.t||''}</div><div class="b"><i style="height:${hpx}%"></i></div><div class="l">${DAYS[d.getDay()]}</div></div>`; });
-    h+=`</div><div class="dots">`;
-    days.forEach(d=>{ const rr=S.days[iso(d)]||{b:{},xd:false}; const c=Object.values(rr.b||{}).filter(Boolean).length;
-      h+=`<span>${'●'.repeat(c)}${'○'.repeat(BASE.length-c)}${rr.xd?'<br>★':'<br>&nbsp;'}</span>`; });
-    h+=`</div><div class="stats">
-      <div><b>${n?Math.round(tot/n):0}</b><span>min al giorno<br>in media</span></div>
-      <div><b>${okDays}/${n}</b><span>giorni<br>a obiettivo</span></div>
-      <div><b>${n?Math.round(baseTot/n*10)/10:0}</b><span>base al giorno<br>su ${BASE.length}</span></div>
-    </div></div>
-    <p class="small muted" style="margin-top:8px">Pallini: le 5 cose di ogni giorno. Stella: almeno un'attività in più fatta, l'elenco è qui sotto. Letture prima della nanna in questi 7 giorni: ${readTot}.</p></section>`;
-    const acts=days.filter(d=>{ const x=(S.days[iso(d)]||{}).done; return Array.isArray(x)&&x.length; }).reverse();
-    if(acts.length){ h+=`<section><h2>Attività fatte</h2><div class="notes-log">`;
-      acts.forEach(d=>{ h+=`<div class="n"><b>${fmtDate(d)}</b>${S.days[iso(d)].done.map(esc).join(' · ')}</div>`; }); h+=`</div></section>`; }
-    const notes=days.filter(d=>(S.days[iso(d)]||{}).n).reverse();
-    if(notes.length){ h+=`<section><h2>Note</h2><div class="notes-log">`;
-      notes.forEach(d=>{ h+=`<div class="n"><b>${fmtDate(d)}</b>${esc(S.days[iso(d)].n)}</div>`; }); h+=`</div></section>`; }
+      const hpx=Math.min(100, Math.round(rr.t/g*100));
+      if(d<=today() && d>=START){ tot+=rr.t; n++; if(ok) okDays++; readTot+=(rr.l||0); actTot+=(Array.isArray(rr.done)&&rr.done.length ? rr.done.length : (rr.xd?1:0)); }
+      cols+=`<div class="col ${ok?'ok':''} ${iso(d)===iso(today())?'today':''}"><div class="m">${rr.t||''}</div><div class="b"><i style="height:${hpx}%"></i></div><div class="l">${DAYS[d.getDay()]}</div></div>`; });
+    h+=`<div class="hero"><h1>Ultimi 7 giorni</h1><p class="muted">Tummy time per giorno, con l'obiettivo della fase.</p></div>`;
+    h+=`<section><div class="week"><div class="wk">${cols}</div><div class="stats">
+      <div><b>${n?Math.round(tot/n):0}</b><span>min al giorno</span></div>
+      <div><b>${okDays}/${n}</b><span>a obiettivo</span></div>
+      <div><b>${readTot}</b><span>letture</span></div>
+      <div><b>${actTot}</b><span>attività</span></div>
+    </div></div></section>`;
+    h+=`<section><h2>Giorno per giorno</h2><div class="recap">`;
+    days.slice().reverse().filter(d=>d<=today() && d>=START).forEach(d=>{ const rr=S.days[iso(d)]||{}; const g=phaseFor(dayIndex(d)).goal;
+      const c=Object.values(rr.b||{}).filter(Boolean).length; const done=Array.isArray(rr.done)?rr.done:[];
+      const empty=!(rr.t||rr.l||c||done.length||rr.xd||rr.n);
+      h+=`<div class="day"><div class="dh"><b>${fmtDate(d)}</b><span>${empty?'niente segnato':`${rr.t||0}/${g} min · ${rr.l||0} ${(rr.l||0)===1?'lettura':'letture'} · ${c}/${BASE.length} base`}</span></div>`;
+      if(done.length) h+=`<ul>${done.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+      else if(rr.xd) h+=`<ul><li>Un'attività in più</li></ul>`;
+      if(rr.n) h+=`<p class="note">${esc(rr.n)}</p>`;
+      h+=`</div>`; });
+    h+=`</div></section>`;
   }
 
   if(V.tab==='info'){
-    const dt=dayIndex(today()), pt=phaseFor(dt);
+    const dt=dayIndex(today()), pt=phaseFor(dt), tips=PHASE_TIPS[pt.name]||{how:[],avoid:[]};
+    const f=FACTS[((dt%FACTS.length)+FACTS.length)%FACTS.length];
     h+=`<div class="hero"><h1>Fase: ${pt.name}</h1><p class="muted">Alan ha ${ageText(dt)}</p></div>`;
-    h+=`<section class="info"><p>${esc(pt.intro)}</p>
+    h+=`<section><h2>La nozione di oggi</h2><div class="fact"><p>${esc(f.t)}</p><div class="src">${esc(f.s)}</div></div></section>`;
+    h+=`<section class="info"><h2>Questa fase</h2><p>${esc(pt.intro)}</p>
       <h3>Cosa puoi iniziare a vedere</h3><ul>${pt.expect.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
+    if(tips.how.length) h+=`<section class="info"><h2>Come farlo bene adesso</h2><ul>${tips.how.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
+    if(tips.avoid.length) h+=`<section class="info"><h2>Da evitare in questa fase</h2><ul>${tips.avoid.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
+    h+=`<section class="info"><h2>Cosa dicono gli studi</h2><ul class="ev">${EVIDENCE.map(e=>`<li>${esc(e.t)}<span>${esc(e.s)}</span></li>`).join('')}</ul>
+      <p class="small muted">Sono quasi tutti studi osservazionali: mostrano che le due cose vanno insieme, non che una causi l'altra.</p></section>`;
     h+=`<section class="info"><h2>Le fasi</h2><div class="phases">`;
     PHASES.filter(ph=>ph.max>=dayIndex(START)).forEach(ph=>{ const a=addDays(BIRTH,ph.min), b=addDays(BIRTH,Math.min(ph.max,181));
       h+=`<div class="${ph===pt?'now':''}"><span style="color:inherit;white-space:normal">${ph.name}</span><span>${ph.max>=9999?'dal '+fmtShort(iso(a)):fmtShort(iso(a))+' – '+fmtShort(iso(b))} · ${ph.goal} min</span></div>`; });
-    h+=`</div><p class="small muted" style="margin-top:10px">L'obiettivo di tummy time cresce con la fase. L'OMS indica almeno 30 minuti al giorno in totale per chi non si sposta ancora: ci si arriva gradualmente, non da subito.</p></section>`;
-    h+=`<section class="info"><h2>Letture</h2>
-      <p>Prima di ogni pisolino e la sera, sempre nello stesso modo: è il segnale che arriva la nanna. Per questo momento tieni <b>un solo libro, sempre quello</b>: la ripetizione è ciò che gli serve, non la novità. Cambialo ogni 3–4 settimane o quando perde interesse.</p>
-      <p>Di giorno, da sveglio, alterna 2–3 libri diversi da toccare e mordere.</p>
-      <div class="books">
-        <div><b>Il bosco</b><span>Usborne, tattile e sonoro: quello che hai già. Di giorno tocca le figure e ascolta i suoni con lui; prima della nanna leggilo senza premere il pulsante.</span></div>
-        <div><b>Buonanotte luna</b><span>Margaret Wise Brown. Ritmo lento e ripetitivo: il libro della nanna.</span></div>
-        <div><b>Tararì tararera</b><span>Emanuela Bussolati. Lingua inventata, tutto suono e intonazione.</span></div>
-        <div><b>Rime per le mani</b><span>Chiara Carminati. Filastrocche brevi con i gesti.</span></div>
-        <div><b>Guarda che faccia!</b><span>Foto di visi di bambini: di giorno, da guardare insieme.</span></div>
-        <div><b>Il piccolo Bruco Maisazio</b><span>Eric Carle, edizione cartonata. Colori forti e buchi da toccare.</span></div>
-      </div>
-      <p class="small muted" style="margin-top:10px">A questa età conta la tua voce, non la storia. Cartonati o di stoffa, poche parole per pagina. Se lo afferra e lo morde, sta leggendo a modo suo.</p></section>
-    <section class="info"><h2>Cosa conta di più</h2><ul>
-      <li><b>Rispondergli.</b> Lui fa un verso o un gesto, tu rispondi con sguardo e voce e aspetti il suo turno</li>
-      <li><b>Parlargli tutto il giorno.</b> Racconta quello che fai, canta, usa filastrocche</li>
-      <li><b>Leggere ogni giorno.</b> Libri di carta con figure colorate, anche 2–3 minuti</li>
-      <li><b>Tanto pavimento.</b> Pancia, schiena e fianco, alternando</li>
-      <li><b>Cose da afferrare.</b> Forme e materiali diversi, da prendere e portare alla bocca</li>
-      <li><b>Sonno e routine regolari.</b> Contano quanto il gioco</li></ul>
-      <p class="small muted">Non servono giochi educativi o programmi di stimolazione. Rotolare: molti iniziano tra 4 e 6 mesi, da pancia a schiena di solito prima. Fonti: OMS 2019, American Academy of Pediatrics, CDC, Harvard Center on the Developing Child.</p></section>
-    <section class="info"><h2>Evita</h2><ul>
-      <li>Tirarlo per le braccia per farlo sedere o girare</li>
-      <li>Metterlo seduto tra i cuscini per "allenarlo"</li>
-      <li>Schermi, anche i video "per neonati"</li>
-      <li>Più di un'ora di fila da sveglio in sdraietta, ovetto o seggiolino</li>
-      <li>Insistere quando è stanco o distoglie lo sguardo</li>
-      <li>Lasciarlo solo su divano, letto o fasciatoio: ora si sposta</li></ul></section>`;
-    h+=`<section class="info flag"><h2>Parlane col pediatra se</h2><ul>
-      <li>Non fissa i volti e non segue con lo sguardo</li>
-      <li>A 3 mesi non sorride quando gli parli</li>
-      <li>Non reagisce ai suoni forti</li>
-      <li>È molto rigido o molto molle</li>
-      <li>Tiene la testa sempre girata dalla stessa parte, o usa solo un lato</li>
-      <li>A 3 mesi non solleva la testa a pancia in giù</li>
-      <li>A 6 mesi compiuti nessun tentativo di rotolare</li></ul>
-      <p class="small muted">Una cosa sola, per qualche giorno, non è un allarme: segnala quello che vedi al prossimo controllo.</p></section>`;
-    h+=`<section class="info"><h2>Come funziona</h2>
-      <p class="small">Tutto quello che segni resta su questo telefono: non c'è sincronizzazione. Apri l'app sempre dall'icona in Home; se cancelli i dati di Safari o cambi telefono, lo storico riparte da zero.</p>
-      <p class="small muted">Il piano parte dal 27 dicembre: le frecce in alto portano ai giorni passati fino a quella data, per segnare qualcosa che hai dimenticato.</p></section>`;
+    h+=`</div><p class="small muted" style="margin-top:10px">L'obiettivo cresce con la fase: 30 minuti è il minimo indicato dall'OMS, circa 40 è la quantità che negli studi si associa ai risultati migliori.</p></section>`;
+    h+=`<section class="info"><h2>I dati</h2><p class="small">Quello che segni resta su questo telefono. Con la freccia in alto torni ai giorni passati per completare qualcosa.</p></section>`;
   }
 
   app.innerHTML=h;
