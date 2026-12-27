@@ -320,12 +320,12 @@ const PHASES = [
     ]},
   { min:133, max:181, name:'Afferrare e rotolare', goal:40,
     intro:'Tra 4 mesi e mezzo e 6: afferra i giochi, li passa da una mano all\'altra, rotola e inizia con le sillabe. Il tempo a pancia in giù può superare i 30 minuti, se gli piace.',
-    expect:['Afferra un gioco vicino e lo passa da una mano all\'altra','Rotola da pancia a schiena (poi il contrario)','A pancia in giù si solleva sulle braccia tese','Ripete sillabe (ba-ba, ma-ma) e ride forte','Si gira quando lo chiami per nome'],
+    expect:['Afferra un gioco vicino e lo passa da una mano all\'altra','Rotola da pancia a schiena (poi il contrario)','A pancia in giù si solleva sulle braccia tese','Lallazione (ba-ba, ma-ma) e risate piene','Si gira quando lo chiami per nome'],
     acts:[
       { t:'Passare di mano', h:'Un gioco leggero: aspetta che lo afferri, poi offrine un secondo dalla stessa parte.', w:'Impara a usare le due mani insieme.' },
       { t:'Aiuto a rotolare', h:'Sulla schiena, gioco di lato. Accompagna piano il fianco finché è girato a metà. Mai tirarlo dalle braccia.', w:'Sente il movimento e poi lo ripete da solo.' },
       { t:'Braccia tese', h:'A pancia in giù, gioco davanti a lui, un po\' in alto e appena fuori portata.', w:'Per guardarlo si solleva sulle mani a braccia dritte.' },
-      { t:'Sillabe a turno', h:'Di\' "ba-ba" o "ma-ma" e fai una pausa. Se risponde, ripeti il suo suono e aggiungine uno.', w:'Sono le prove generali delle prime parole.' },
+      { t:'Sillabe a turno', h:'Di\' "ba-ba" o "ma-ma" e fai una pausa. Se risponde, ripeti il suo suono e aggiungine uno.', w:'È la lallazione: le prove generali delle prime parole.' },
       { t:'Gioco mezzo nascosto', h:'Copri un gioco con un telo lasciandone un pezzo visibile: aspetta che lo cerchi.', w:'Capisce che una cosa esiste anche quando non la vede.' },
       { t:'Il suo nome', h:'Chiamalo per nome da fuori vista e aspetta che si giri, poi festeggia.', w:'Impara che quel suono è lui.' },
       { t:'Seduto in braccio', h:'Seduto appoggiato al tuo corpo con un gioco davanti. Mai da solo tra i cuscini.', w:'Allena la schiena a stare dritta, con te come appoggio.' },
@@ -338,7 +338,7 @@ const PHASES = [
     ]},
   { min:182, max:9999, name:'Oltre i 6 mesi', goal:40,
     intro:'Il piano copre i primi 6 mesi. Da qui cambiano i giochi: seduto, oggetti da esplorare, primi spostamenti.',
-    expect:['Sta seduto con appoggio e poi da solo','Afferra con tutta la mano e passa gli oggetti','Ripete sillabe diverse e si gira al suo nome'],
+    expect:['Sta seduto con appoggio e poi da solo','Afferra con tutta la mano e passa gli oggetti','Lallazione varia, si gira al suo nome'],
     acts:[
       { t:'Gioco da seduto', h:'Seduto con appoggio, un gioco davanti da afferrare e battere.', w:'' },
       { t:'Nascondino con il gioco', h:'Nascondi del tutto un gioco sotto un telo e aspetta.', w:'' },
@@ -542,7 +542,7 @@ function render(){
     const pct=Math.min(100, Math.round(r.t/p.goal*100));
     h+=`<section><div class="tummy ${r.t>=p.goal?'done':''}">
       <div class="head"><div class="big">${r.t}<small> min</small></div>
-        <div class="goal">a pancia in giù<br>obiettivo ${p.goal} min${r.s?`<br>${r.s} ${r.s===1?'sessione':'sessioni'}`:''}</div></div>
+        <div class="goal">tummy time<br>obiettivo ${p.goal} min${r.s?`<br>${r.s} ${r.s===1?'sessione':'sessioni'}`:''}</div></div>
       <div class="bar ${r.t>=p.goal?'done':''}"><div style="width:${pct}%"></div></div>
       <div class="adders">
         <button onclick="addTummy(2)" ${future?'disabled':''}>+2</button>
@@ -550,7 +550,7 @@ function render(){
         <button onclick="addTummy(5)" ${future?'disabled':''}>+5</button>
         <button class="minus" onclick="addTummy(-1)" ${future||r.t===0?'disabled':''} aria-label="Togli un minuto">−</button>
       </div>
-      <p class="hint">Da sveglio e con te vicino, 20–30 minuti dopo il pasto. Meglio tante volte brevi che una lunga. Vale anche sdraiato sul tuo petto.</p>
+      <p class="hint">A pancia in giù, da sveglio e con te vicino, 20–30 minuti dopo il pasto. Meglio tante volte brevi che una lunga. Vale anche sdraiato sul tuo petto.</p>
     </div></section>`;
 
     h+=`<section><h2>Gioco libero sulla schiena</h2><div class="read back">
@@ -610,7 +610,7 @@ function render(){
       const hpx=Math.min(100, Math.round(rr.t/g*100));
       if(d<=today() && d>=START){ tot+=rr.t; n++; if(ok) okDays++; readTot+=(rr.l||0); actTot+=(Array.isArray(rr.done)&&rr.done.length ? rr.done.length : (rr.xd?1:0)); }
       cols+=`<div class="col ${ok?'ok':''} ${iso(d)===iso(today())?'today':''}"><div class="m">${rr.t||''}</div><div class="b"><i style="height:${hpx}%"></i></div><div class="l">${DAYS[d.getDay()]}</div></div>`; });
-    h+=`<div class="hero"><h1>Ultimi 7 giorni</h1><p class="muted">Minuti a pancia in giù, giorno per giorno. La barra è piena quando raggiungi l'obiettivo.</p></div>`;
+    h+=`<div class="hero"><h1>Ultimi 7 giorni</h1><p class="muted">Minuti di tummy time, giorno per giorno. La barra è piena quando raggiungi l'obiettivo.</p></div>`;
     h+=`<section><div class="week"><div class="wk">${cols}</div><div class="stats">
       <div><b>${n?Math.round(tot/n):0}</b><span>min al giorno</span></div>
       <div><b>${okDays}/${n}</b><span>a obiettivo</span></div>
@@ -621,7 +621,7 @@ function render(){
     days.slice().reverse().filter(d=>d<=today() && d>=START).forEach(d=>{ const rr=S.days[iso(d)]||{}; const g=phaseFor(dayIndex(d)).goal;
       const c=BASE.filter(x=>(rr.b||{})[x.id]).length; const done=Array.isArray(rr.done)?rr.done:[];
       const empty=!(rr.t||rr.sup||rr.l||c||done.length||rr.xd||rr.n);
-      h+=`<div class="day"><div class="dh"><b>${fmtDate(d)}</b><span>${empty?'niente segnato':`pancia ${rr.t||0}/${g} min · schiena ${rr.sup||0} min · ${rr.l||0} ${(rr.l||0)===1?'lettura':'letture'} · abitudini ${c}/${BASE.length}`}</span></div>`;
+      h+=`<div class="day"><div class="dh"><b>${fmtDate(d)}</b><span>${empty?'niente segnato':`tummy time ${rr.t||0}/${g} min · schiena ${rr.sup||0} min · ${rr.l||0} ${(rr.l||0)===1?'lettura':'letture'} · abitudini ${c}/${BASE.length}`}</span></div>`;
       if(done.length) h+=`<ul>${done.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
       else if(rr.xd) h+=`<ul><li>Un'attività in più</li></ul>`;
       if(rr.n) h+=`<p class="note">${esc(rr.n)}</p>`;
@@ -636,14 +636,14 @@ function render(){
     h+=`<section><h2>La nozione di oggi</h2><div class="fact"><p>${esc(f.t)}</p><div class="src">Fonte: ${esc(f.s)}</div></div></section>`;
     h+=`<section class="info"><h2>Questa fase</h2><p>${esc(pt.intro)}</p>
       <h3>Cosa puoi iniziare a vedere</h3><ul>${pt.expect.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
-    if(tips.how.length) h+=`<section class="info"><h2>A pancia in giù: come farlo bene adesso</h2><ul>${tips.how.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
+    if(tips.how.length) h+=`<section class="info"><h2>Tummy time: come farlo bene adesso</h2><ul>${tips.how.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
     if(tips.avoid.length) h+=`<section class="info"><h2>Da evitare in questa fase</h2><ul>${tips.avoid.map(e=>`<li>${esc(e)}</li>`).join('')}</ul></section>`;
     h+=`<section class="info"><h2>Cosa dicono gli studi</h2><p class="small muted">Tummy time è il nome inglese del tempo che il bambino passa sveglio a pancia in giù.</p><ul class="ev">${EVIDENCE.map(e=>`<li>${esc(e.t)}<span>Fonte: ${esc(e.s)}</span></li>`).join('')}</ul>
       <p class="small muted">Quasi tutti osservano i bambini senza intervenire: mostrano che le due cose vanno insieme, non che una causi l'altra.</p></section>`;
     h+=`<section class="info"><h2>Le fasi</h2><div class="phases">`;
     PHASES.filter(ph=>ph.max>=dayIndex(START)).forEach(ph=>{ const a=addDays(BIRTH,ph.min), b=addDays(BIRTH,Math.min(ph.max,181));
       h+=`<div class="${ph===pt?'now':''}"><span style="color:inherit;white-space:normal">${ph.name}</span><span>${ph.max>=9999?'dal '+fmtShort(iso(a)):fmtShort(iso(a))+' – '+fmtShort(iso(b))} · ${ph.goal} min</span></div>`; });
-    h+=`</div><p class="small muted" style="margin-top:10px">I minuti sono l'obiettivo giornaliero a pancia in giù. 30 è il minimo indicato dall'Organizzazione Mondiale della Sanità; circa 40 è quanto facevano i bambini con lo sviluppo migliore negli studi.</p></section>`;
+    h+=`</div><p class="small muted" style="margin-top:10px">I minuti sono l'obiettivo giornaliero di tummy time. 30 è il minimo indicato dall'Organizzazione Mondiale della Sanità; circa 40 è quanto facevano i bambini con lo sviluppo migliore negli studi.</p></section>`;
     h+=`<section class="info"><h2>I dati</h2><p class="small">Quello che segni resta su questo telefono. Con la freccia in alto torni ai giorni passati per completare qualcosa.</p></section>`;
   }
 
