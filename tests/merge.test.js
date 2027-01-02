@@ -72,6 +72,33 @@ const {boot}=require('./stub');
   app.A.setTheme('light');assert.strictEqual(document.documentElement.getAttribute('data-theme'),'light');
   app.A.setTheme('auto');assert.strictEqual(document.documentElement.getAttribute('data-theme'),null);assert.strictEqual(app.store['alan.theme'],undefined);
   app.A.setTheme('boh');assert.strictEqual(document.documentElement.getAttribute('data-theme'),null);
+  // --- la libreria del sync arriva da internet con `async`: l'app non la aspetta per aprirsi (vedi index.html),
+  //     e si collega quando è pronta. Finché sta arrivando la schermata lo dice, non grida che è mancata.
+  const whenSyncLib=app.T('whenSyncLib');
+  delete window.supabase;
+  let esiti=[];
+  whenSyncLib(ok=>esiti.push(ok));
+  assert.deepStrictEqual(esiti,[false],'senza il tag nello <head> si decide subito');
+  const sc=app.els['#sbjs']=app.T('document').createElement('script');
+  sc._ev={};sc.addEventListener=(t,f)=>{(sc._ev[t]=sc._ev[t]||[]).push(f);};
+  esiti=[];
+  whenSyncLib(ok=>esiti.push(ok));
+  assert.deepStrictEqual(esiti,[],'mentre arriva non si decide niente');
+  app.T("window.AlanSync.status=function(){return {available:false,configured:true,lib:false};}");
+  app.T('renderAccount()');
+  assert.ok(/Sto caricando la libreria/.test(String(app.els['#account']._h)),'e la schermata lo dice: '+app.els['#account']._h);
+  window.supabase={createClient(){return {};}};
+  sc._ev.load.forEach(f=>f());
+  assert.deepStrictEqual(esiti,[true],'arrivata: si collega');
+  sc._ev.load.forEach(f=>f());
+  assert.deepStrictEqual(esiti,[true],'un secondo evento non fa partire due volte');
+  // non arrivata: si decide per il no, e la schermata offre di riprovare
+  delete window.supabase;
+  esiti=[];
+  whenSyncLib(ok=>esiti.push(ok));
+  sc._ev.error.slice(-1).forEach(f=>f());
+  assert.deepStrictEqual(esiti,[false]);
+  delete app.els['#sbjs'];
   // --- schermata Account: senza la libreria di sync c'è un modo per riprovare, non un vicolo cieco
   app.T("window.AlanSync.status=function(){return {available:false,configured:true,lib:false};}");
   app.T('renderAccount()');

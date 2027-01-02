@@ -424,23 +424,56 @@ function fillFeedSeg(){var seg=$('#feedSeg');if(!seg)return;var cur=S.settings.f
 A.setFeedH=function(v){var n=Number(v);S.settings.feedH=n>0?n:null;S.settings._updated=new Date().toISOString();save();pushSettings();fillFeedSeg();renderHome();toast(n>0?'Pappa prevista ogni '+fmtDur(n*H):'Intervallo pappe automatico per età');};
 function fillSettings(){$('#sName').value=S.settings.name||'';$('#sBirth').value=S.settings.birth||'';fillFeedSeg();applyTheme(themePref());renderDiag();renderAccount();fillExtAltro();}
 /* Avvio del sync: anche al secondo tentativo, quando la libreria arriva in ritardo (vedi A.loadSync). */
+/* La libreria del sync arriva da un CDN, con `async`: l'app non la aspetta per disegnarsi. Qui si aspetta che sia
+   pronta (o che il suo caricamento fallisca) e solo allora si collega. `syncLib` dice a che punto siamo, così la
+   schermata Account non grida "non si è caricata" mentre sta ancora arrivando. */
+var SYNC_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+var syncLib='attesa';   /* attesa | pronta | assente */
+function whenSyncLib(cb){
+  var tmr=null;
+  var end=function(){
+    if(end.done)return;end.done=true;
+    if(tmr)clearTimeout(tmr);
+    var ok=!!window.supabase;
+    syncLib=ok?'pronta':'assente';
+    cb(ok);renderAccount();
+  };
+  if(window.supabase){end();return;}
+  var sc=document.getElementById?document.getElementById('sbjs'):null;
+  if(!sc){syncLib='assente';cb(false);return;}
+  syncLib='attesa';            /* da qui in poi stiamo aspettando: la schermata Account lo dice */
+  try{
+    sc.addEventListener('load',end);
+    sc.addEventListener('error',end);
+    /* se lo script era già finito (bene o male) prima di arrivare qui, i suoi eventi non arriveranno più: uno script
+       async trattiene comunque il `load` della pagina, quindi quello è il momento in cui si decide. Più un limite
+       di sicurezza, per non restare in eterno su "sto caricando". */
+    if(document.readyState==='complete')setTimeout(end,0);
+    else if(window.addEventListener)window.addEventListener('load',function(){setTimeout(end,0);});
+    tmr=setTimeout(end,20000);
+  }catch(e){syncLib='assente';cb(false);}
+}
 function syncInit(){
   if(!window.AlanSync)return Promise.resolve();
-  AlanSync.setPresence({who:who,at:Date.now()});
-  return AlanSync.init({onEvents:mergeRemote,onSettings:mergeRemoteSettings,onStatus:function(){syncWho();renderHeader();renderAccount();}})
-    .then(function(){syncWho();renderHeader();renderAccount();});
+  return new Promise(function(res){
+    whenSyncLib(function(){
+      AlanSync.setPresence({who:who,at:Date.now()});
+      AlanSync.init({onEvents:mergeRemote,onSettings:mergeRemoteSettings,onStatus:function(){syncWho();renderHeader();renderAccount();}})
+        .then(function(){syncWho();renderHeader();renderAccount();res();},function(){renderAccount();res();});
+    });
+  });
 }
-/* La libreria di sync arriva da un CDN: se quel singolo file non si carica (rete ballerina al momento giusto)
-   l'accesso non si può nemmeno tentare. Questo la richiede di nuovo, senza dover chiudere e riaprire l'app. */
-var SYNC_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js';
+/* Se quel singolo file non si carica (rete ballerina al momento giusto) l'accesso non si può nemmeno tentare:
+   questo lo richiede di nuovo, senza dover chiudere e riaprire l'app. */
 A.loadSync=function(btn){
   busy(btn,true,'Carico…');
   var done=function(ok){busy(btn,false);if(!ok)toast('Non si carica: controlla la rete e riprova');};
+  if(window.supabase){syncLib='pronta';syncInit().then(function(){done(true);renderAccount();});return;}
   try{
     var sc=document.createElement('script');
     sc.src=SYNC_LIB;
-    sc.onload=function(){syncInit().then(function(){done(!!window.supabase);renderAccount();},function(){done(false);});};
-    sc.onerror=function(){done(false);};
+    sc.onload=function(){syncLib='pronta';syncInit().then(function(){done(!!window.supabase);renderAccount();},function(){done(false);});};
+    sc.onerror=function(){syncLib='assente';done(false);renderAccount();};
     document.body.appendChild(sc);
   }catch(e){done(false);}
 };
@@ -449,9 +482,11 @@ function renderAccount(){
   if(!window.AlanSync){el.innerHTML='<p class="hint">Sync non caricato.</p>';return;}
   var st=AlanSync.status(),h='';
   if(!st.available){
-    el.innerHTML=st.configured&&!st.lib
-      ? '<p class="hint">La libreria di sync non si è caricata: senza quella l\'accesso non si può nemmeno provare. Succede quando la rete balla proprio mentre l\'app si apre.</p><button class="btn" onclick="A.loadSync(this)">Riprova a caricarla</button>'
-      : '<p class="hint">Sync non configurato: compila js/config.js con URL e chiave anon del progetto Supabase (vedi README).</p>';
+    el.innerHTML=!st.configured
+      ? '<p class="hint">Sync non configurato: compila js/config.js con URL e chiave anon del progetto Supabase (vedi README).</p>'
+      : (syncLib==='attesa'
+        ? '<p class="hint">Sto caricando la libreria del sync… L\'app funziona già: il collegamento con l\'altro telefono arriva fra un attimo.</p>'
+        : '<p class="hint">La libreria di sync non si è caricata: senza quella l\'accesso non si può nemmeno provare. Succede quando la rete balla proprio mentre l\'app si apre.</p><button class="btn" onclick="A.loadSync(this)">Riprova a caricarla</button>');
     return;
   }
   if(!st.signedIn){
@@ -491,7 +526,7 @@ function renderDiag(){
   env.push(['Sistema',uaShort()]);
   env.push(['Archivio',db?'IndexedDB attivo':'IndexedDB non disponibile (solo memoria del browser)']);
   env.push(['Voci nel diario',S.events.length+' in tutto · '+S.events.filter(shown).length+' mostrate']);
-  if(window.AlanSync){var st=AlanSync.status();env.push(['Sync',!st.available?(st.configured&&!st.lib?'libreria non caricata (rete?)':'non configurato'):(!st.signedIn?'non collegato (fai l\'accesso)':(!st.family?'account senza famiglia':'famiglia ok · tempo reale '+(st.channel==='SUBSCRIBED'?'attivo':st.channel.toLowerCase())+(st.pending?' · '+st.pending+' voci da inviare':'')))]);}
+  if(window.AlanSync){var st=AlanSync.status();env.push(['Sync',!st.available?(!st.configured?'non configurato':(syncLib==='attesa'?'libreria in arrivo…':'libreria non caricata (rete?)')):(!st.signedIn?'non collegato (fai l\'accesso)':(!st.family?'account senza famiglia':'famiglia ok · tempo reale '+(st.channel==='SUBSCRIBED'?'attivo':st.channel.toLowerCase())+(st.pending?' · '+st.pending+' voci da inviare':'')))]);}
   env.push(['Spazio usato','<span id="diagSpace">…</span>']);
   h+='<div class="kv small">'+env.map(function(x){return '<div>'+x[0]+'</div><div>'+x[1]+'</div>';}).join('')+'</div></div>';
   el.innerHTML=h;
@@ -889,7 +924,7 @@ function renderExtHome(){
 var API={
   MIN:MIN,H:H,OTHER:OTHER,DAILY:DAILY,coreNextRows:coreNextRows,LVL:LVL,LVL_ORDER:LVL_ORDER,lvlKey:lvlKey,METRICS:METRICS,MILESTONES:MILESTONES,APPT_KINDS:APPT_KINDS,MEDS:MEDS,
   events:function(){return S.events;},settings:function(){return S.settings;},state:function(){return S;},who:function(){return who;},flow:function(){return flow;},
-  touched:touched,removed:removed,save:save,uid:uid,byId:byId,sorted:sorted,context:context,norms:norms,ageDays:ageDays,ageDaysAt:ageDaysAt,ageStr:ageStr,birthMs:birthMs,
+  touched:touched,removed:removed,whenSyncLib:whenSyncLib,save:save,uid:uid,byId:byId,sorted:sorted,context:context,norms:norms,ageDays:ageDays,ageDaysAt:ageDaysAt,ageStr:ageStr,birthMs:birthMs,
   fedFeed:fedFeed,typicalMl:typicalMl,diaryRow:diaryRow,measures:measures,pctOf:pctOf,xOfZ:xOfZ,appts:appts,nextAppt:nextAppt,todayMeds:todayMeds,medName:medName,apptKind:apptKind,milestonesDue:milestonesDue,
   esc:esc,pad:pad,fmtDur:fmtDur,fmtSec:fmtSec,fmtTime:fmtTime,fmtDate:fmtDate,fmtTemp:fmtTemp,dayKey:dayKey,dayLabel:dayLabel,isoDay:isoDay,noon:noon,inDays:inDays,mean:mean,median:median,pct:pct,sd:sd,niceTicks:niceTicks,
   toast:toast,busy:busy,showScreen:showScreen,backBtn:backBtn,whenRow:whenRow,dayChips:dayChips,nextRow:nextRow,renderNext:renderNext,noteClean:noteClean,NOTE_MAX:NOTE_MAX,home:function(){A.home();},renderHome:renderHome,renderStatus:renderStatus,refreshViews:refreshViews,showView:showView,curView:function(){return curView;},describe:describe,

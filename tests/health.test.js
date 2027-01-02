@@ -91,6 +91,9 @@ const MIN=6e4,H=36e5;
   const nMed=S.events.filter(e=>e.k==='med').length;
   A.flow('med');A.hmed('altro');A.finish('altro');assert.strictEqual(S.events.filter(e=>e.k==='med').length,nMed,'senza nome non salva');
   // --- visite: percorso, prossima, .ics, fatta; il vaccino dei 3 mesi copre la tappa
+  /* nascita a 61 giorni fa: la tappa dei 3 mesi cade esattamente fra 30 giorni, come la visita che segue.
+     Con una nascita fissa il test avrebbe smesso di provare la regola appena Alan fosse cresciuto. */
+  const birth1=S.settings.birth;S.settings.birth=T('isoDay')(Date.now()-61*864e5);
   A.flow('appt');A.hset('kind','vaccino');app.T('flow').step=1;T('renderFlow()');assert.ok(/Vaccino/.test(txt('#screenInner')));
   /* la visita è fra 30 giorni rispetto a oggi: una data fissa invecchierebbe e il test comincerebbe a mentire */
   const apptDay=T('isoDay')(Date.now()+30*864e5);
@@ -102,6 +105,7 @@ const MIN=6e4,H=36e5;
   assert.ok(due.some(s=>s.kind==='bilancio'),'bilancio suggerito');
   T('renderNext()');assert.ok(!/Vaccino/.test(app.els['#next']._h),'in Home solo se entro 14 giorni');
   A.apptDone(ap[0].id);assert.strictEqual(ap[0].done,true);assert.strictEqual(nextAppt(),null);
+  S.settings.birth=birth1;
   T('renderDiary()');assert.ok(!/Visita/.test(txt('#diary')),'le visite non stanno nel diario');assert.ok(/Misure/.test(txt('#diary'))&&/Vitamina D/.test(txt('#diary')));
   // --- rigurgito: si registra da "Altro" e si conta in Pattern
   S.events.push({id:'f9',k:'feed',t:Date.now()-10*MIN,who:'Fabio',ml:100});

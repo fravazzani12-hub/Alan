@@ -8,7 +8,7 @@
 'use strict';
 const fs=require('fs');
 let ELS=null;
-function mk(){return {classList:{add(){},remove(){},toggle(){},contains(){return false}},querySelectorAll:()=>[],style:{},_h:'',set innerHTML(v){this._h=v},get innerHTML(){return this._h},textContent:'',value:'',scrollTop:0,set outerHTML(v){this._h=v},getAttribute(){return null},disabled:false,appendChild(c){if(c&&c.id&&ELS)ELS['#'+c.id]=c;},remove(){},click(){},id:''};}
+function mk(){return {_ev:{},addEventListener(t,f){(this._ev[t]=this._ev[t]||[]).push(f);},fire(t){(this._ev[t]||[]).forEach(f=>f());},classList:{add(){},remove(){},toggle(){},contains(){return false}},querySelectorAll:()=>[],style:{},_h:'',set innerHTML(v){this._h=v},get innerHTML(){return this._h},textContent:'',value:'',scrollTop:0,set outerHTML(v){this._h=v},getAttribute(){return null},disabled:false,appendChild(c){if(c&&c.id&&ELS)ELS['#'+c.id]=c;},remove(){},click(){},id:''};}
 function boot(opts){
   opts=opts||{};
   const store={};

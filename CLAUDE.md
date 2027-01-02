@@ -19,7 +19,8 @@ Online su https://fravazzani12-hub.github.io/Alan/ (GitHub Pages dalla root del 
 - `SPEC.md` è la fonte di verità su requisiti, dati, motore, sync e aggiornamenti: aggiornalo quando cambi formule, dati o flussi.
 
 ## Regole di lavoro
-- Prima di toccare norme, contesto o previsioni leggi SPEC.md §3 e §8.1.
+- Prima di toccare norme, contesto o previsioni leggi SPEC.md §3 e §9.1.
+- **Apertura**: niente che arrivi da internet può ritardare il primo disegno (SPEC.md §5). Il font è non bloccante, supabase-js è `async` e il sync si aggancia dopo. Non aggiungere `<script>` o `<link>` esterni bloccanti.
 - UI: solo tap, target ≥ 44 px, un'idea per schermata, nessuna tastiera se non per i ml e l'accesso. Due tap dal pulsante in Home al salvataggio: non aggiungere passaggi ai percorsi Pappa e Cacca. Non introdurre form lunghi. I pulsanti che aspettano la rete usano `busy(btn, on, label)`.
 - Salute: il percentile è un calcolo sulle tabelle OMS, mai un giudizio ("va bene", "è poco"); le tappe vaccinali sono suggerimenti, le date le fissano ASL e pediatra. Non aggiungere soglie o consigli clinici oltre alle bandiere rosse esistenti.
 - Non scrivere copy diagnostico. Le bandiere rosse in "Altro" sono testo fisso: non ammorbidirle, non ampliarle senza fonte pediatrica.

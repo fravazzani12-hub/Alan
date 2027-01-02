@@ -14,7 +14,10 @@
 <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<!-- Il foglio dei font non deve fermare il primo disegno: si carica come "print" e diventa buono appena arriva.
+     Fino a quel momento vale il font di sistema (vedi lo stack in css/app.css). -->
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <link rel="stylesheet" href="./css/app.css">
 </head>
 <body>
@@ -108,7 +111,9 @@
 
 <div class="screen" id="screen"><div class="inner" id="screenInner"></div></div>
 <div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<!-- async: la libreria del sync arriva da internet e non deve ritardare l'apertura. L'app parte con i file locali
+     (già in cache del service worker) e il sync si collega appena la libreria è pronta (syncInit in js/app.js). -->
+<script async id="sbjs" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
 <script src="./js/who.js"></script>
 <script src="./js/config.js"></script>
 <script src="./js/sync.js"></script>
