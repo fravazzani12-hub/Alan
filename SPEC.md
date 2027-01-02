@@ -118,11 +118,25 @@ Il modello delle cause del pianto, l'impronta acustica e il k-NN sul suono sono 
 - I pulsanti che aspettano la rete (Accedi, Sincronizza adesso, Esci) mostrano uno stato di attesa e non accettano un secondo tocco.
 - Altro → Diagnostica: versione app, modalità (installata/browser), sistema, archivio, voci nel diario (in tutto e mostrate), sync, spazio. "Condividi la diagnostica" manda il testo.
 
-## 5. Aggiornamenti e cache
+## 5. Apertura veloce
+L'app deve disegnarsi con i soli file locali, già in cache del service worker: niente di quello che arriva da internet
+può ritardare il primo disegno. Misurato a 1.700 voci di diario, con i due file esterni rallentati di 3 s: prima il
+diario compariva dopo **3.093 ms**, ora dopo **61 ms**.
+- **Font** (Google Fonts): il foglio si carica con `media="print" onload="this.media='all'"` (più un `<noscript>` per
+  chi non ha JS). Fino a quando arriva vale il font di sistema dello stack in `css/app.css`; il testo non sparisce mai.
+- **supabase-js**: tag `async` con `id="sbjs"`. `whenSyncLib(cb)` in app.js aspetta il suo `load`/`error` e solo allora
+  chiama `AlanSync.init`; se lo script era già finito prima, decide al `load` della pagina (uno script `async` lo
+  trattiene comunque) e, come ultima rete, dopo 20 s. `syncLib` vale `attesa` / `pronta` / `assente`: in Account e in
+  Diagnostica si legge "sto caricando" mentre arriva e "non si è caricata" con "Riprova a caricarla" solo quando è
+  davvero mancata. L'app funziona e registra anche senza: il sync si aggancia dopo.
+- Il diario non è il problema: 1.700 voci si aprono in 62 ms anche con tutto il resto pronto. Se un giorno lo
+  diventasse, la cosa da guardare è `sorted()` chiamata più volte per disegno, non la rete.
+
+## 6. Aggiornamenti e cache
 - `sw.js`: cache-first della shell, un solo numero `VERSION`. A ogni release si alza `VERSION`: il nuovo worker si installa e resta in attesa senza attivarsi; la pagina lo rileva (all'apertura, al ritorno in primo piano, ogni ora) e mostra il banner "Nuova versione, tocca per aggiornare"; al tocco manda `SKIP_WAITING` e si ricarica al cambio di controller. I file in cache sono scaricati saltando la cache HTTP. Niente `?v=` sugli asset.
 - Le chiamate a Supabase non passano dal service worker.
 
-## 6. Test
+## 7. Test
 `sh tests/check.sh`: sintassi di tutti i js + 13 suite in Node con lo stub DOM (`tests/stub.js`). Nel nucleo: percorso
 della pappa e contesto (`feed`), modifica di una voce e diario (`edit`), `mergeRemote` e impostazioni (`merge`), salute
 e crescita (`health`), `js/sync.js` contro un client Supabase simulato (`sync`). Ogni estensione ha la sua suite
@@ -130,11 +144,11 @@ e crescita (`health`), `js/sync.js` contro un client Supabase simulato (`sync`).
 app.js con `boot({ext:['<nome>']})`; le regole con l'ora prendono un istante finto dove l'API lo permette
 (`compute(now)`, `open(days, now)`).
 
-## 7. Roadmap
+## 8. Roadmap
 1. Notifica "è ora della pappa?" quando sinceFeed supera l'atteso (Web Push richiede iOS 16.4+ e PWA installata).
 2. Esportazione CSV del diario.
 
-## 8. Estensioni
+## 9. Estensioni
 Ogni funzione aggiuntiva vive in `js/<nome>.js`, si registra su `window.AlanExt` (percorsi a tap `flow`, blocchi Home `home`,
 tab intere `tab`, riquadri in Pattern/Salute/Altro `slot` (con priorità opzionale: più bassa = più in alto), `describe`, `hide` e `row` per il diario (html in coda alla riga; il tocco della riga è sempre la modifica), righe della scheda "Prossime tappe" con lo slot `next` (markup condiviso `API.nextRow`, ridisegno con `API.renderNext`), sulla descrizione), hook `on('change')` a ogni
 salvataggio o merge) e non tocca `js/app.js`: tutto ciò che le serve passa da `AlanExt.api` (sezione "estensioni" di app.js).
@@ -143,7 +157,7 @@ Ogni estensione ha la sua suite `tests/<nome>.test.js` (caricata con `boot({ext:
 `/* == nome == */ … /* == /nome == */` in `css/app.css`, con i soli token di colore. Le regole di §5 valgono anche qui: solo tap,
 target ≥ 44 px, un'idea per schermata, numeri come fatti e mai come giudizi.
 
-### 8.1 Previsione della pappa (`js/predict.js`)
+### 9.1 Previsione della pappa (`js/predict.js`)
 Nessun dato nuovo: la previsione è calcolata al volo dagli eventi `feed`. Osservazioni degli ultimi 7 giorni (fino a `now`):
 **intervalli fra due pappe valide consecutive** (`fedFeed`: ml > 0), tenuti solo fra 0,5 e 8 h. Valore atteso: con meno di 4
 osservazioni vale la norma per età (`norms(ageDays()).feedH`), da 4 a 10 osservazioni 70 % media di Alan + 30 % norma (basis
@@ -158,7 +172,7 @@ pappa compare un accenno. Pattern, in coda: riquadro "Ritmo di <nome>" con l'int
 7 giorni, la norma per età, il numero di osservazioni e su che base poggia la previsione; la differenza rispetto alla norma
 è un fatto, mai un giudizio.
 
-### 8.2 Promemoria (`js/reminders.js`)
+### 9.2 Promemoria (`js/reminders.js`)
 Promemoria interni, senza notifiche push: compaiono nella scheda "Prossime tappe" di Home quando l'app è aperta. Nessun dato
 nuovo nel diario: l'estensione non scrive eventi. Stato solo locale, in localStorage: `alan.rem.cfg` = `{appt, feed}` booleani
 (interruttori, accesi se assenti o non validi) e `alan.rem.dismissed` = `{chiave: 'YYYY-MM-DD'}` (righe nascoste con «Ok»; le
@@ -177,7 +191,7 @@ durante un percorso). L'ora è iniettabile per i test: `AlanExt.reminders.comput
 In Altro (slot `altro`, sopra Impostazioni) la card «Promemoria» ha due interruttori a tap (`role="switch"`, `aria-checked`):
 Visite e Pappa in ritardo.
 
-### 8.3 Pattern: la settimana, pappa, cacca (`js/stats.js`)
+### 9.3 Pattern: la settimana, pappa, cacca (`js/stats.js`)
 Slot `stats`: è tutto il contenuto della tab Pattern. Nessun dato proprio: calcoli sugli eventi esposti su `AlanExt.stats`
 = {milkPerDay, feedTimes, histogram, usual, diapersPerDay, week} e ridisegnati a ogni `renderStats`. Tre schede, letture
 fattuali e mai giudizi; senza dati ognuna mostra un testo di attesa. Marche sottili (barre ≤ 22 px con la cima arrotondata
@@ -198,7 +212,7 @@ il dettaglio con un toast.
    piena; `lvlKey` normalizza i valori vecchi), media sui giorni interi. Le voci vecchie con `cacca: 'no'` non contano.
 Decimali in italiano con la virgola; le ore abituali si scrivono con `fmtClock` (al mezz'ora: "8", "14:30").
 
-### 8.4 Riepilogo per il pediatra (`js/report.js`)
+### 9.4 Riepilogo per il pediatra (`js/report.js`)
 In Altro la card "Per il pediatra" ha le chip 7/30/90 giorni (scelta in localStorage `alan.report.days`, default 30, non
 sincronizzata: è una preferenza del telefono) e il pulsante "Prepara il riepilogo (N giorni)", che apre il percorso a schermo
 intero `report` (render in `#screenInner`, `finish` ritorna sempre `false`: non crea eventi). Nessun dato nuovo: il riepilogo è
@@ -217,7 +231,7 @@ biberon, intervallo medio fra pappe consecutive (solo intervalli fra 30 min e 8 
 poca / normale / tanta; Temperature = elenco dal primo giorno del
 periodo a adesso, più recente in alto, con la più alta; Medicine = per nome, quante volte e l'ultima; Visite e vaccini = fatte
 (done, dal primo giorno del periodo) e in programma (non fatte, da adesso, massimo 5); Note = le note dei genitori sulle voci
-del periodo (§8.7), in ordine di tempo, con la voce e chi le ha scritte.
+del periodo (§9.7), in ordine di tempo, con la voce e chi le ha scritte.
 In fondo "Stampa o salva PDF" (`window.print()`; la classe `rp-print` su `<body>`, messa da `AlanExt.report.print()` e tolta ad
 `afterprint`, attiva il CSS di stampa: nero su bianco, A4 con margini 16 mm, solo `#screenInner`; stampare da un'altra schermata
 resta come prima) e "Condividi come testo" (`navigator.share` del testo, altrimenti appunti, altrimenti toast). Il riepilogo
@@ -227,7 +241,7 @@ installata su iPhone `window.print()` può non aprire nulla (il pulsante mostra 
 Safari la stampa funziona e da lì si sceglie "Salva in File"/PDF; stampando dal menu di Safari senza passare dal pulsante il CSS
 di stampa non si attiva. Le curve OMS restano quelle dei maschi (`js/who.js`).
 
-### 8.5 Svezzamento (`js/svezzamento.js`)
+### 9.5 Svezzamento (`js/svezzamento.js`)
 Dati: evento `food` (riga in §2); per ogni alimento contano l'ultima prova (data e reazione) e il numero di prove; la grafia
 mostrata è quella dell'elenco dei suggeriti se il nome vi corrisponde, altrimenti l'ultima scritta. Vive tutto in Salute (slot
 `salute`, in fondo alla tab): nessun blocco Home e nessun riquadro Pattern, per rispettare "un'idea per schermata".
@@ -251,7 +265,7 @@ Bene/Non gradito (salvano subito) o Reazione, che apre "Cosa hai notato?" con un
 `pick(indice)` su un array ricostruito a ogni render) e nel diario e nella card tutto passa da `esc`. La card si ridisegna su
 `change` solo se cambia la firma (numero di voci `food`, ultima voce e suo `_updated`, età), solo in Salute e senza percorso aperto.
 
-### 8.6 Momenti (`js/momenti.js`, tab "Momenti")
+### 9.6 Momenti (`js/momenti.js`, tab "Momenti")
 Due tipi di evento, `moment` e `letter` (righe in §2), piatti e sincronizzati come gli altri, nascosti dal diario di Home
 (`AlanExt.hide`). Prima volta: 15 tappe fisse (sorriso, risata, notte5, pancia, bagnetto, passeggiata, vocalizzo, presa,
 cucchiaio, dentino, gira, seduto, gattona, parole, passi); `t` = adesso se il giorno scelto è oggi, altrimenti mezzogiorno del
@@ -277,7 +291,7 @@ spiegati su totali, momenti e lettere, alzate notturne per genitore presentate c
 solo per didascalia e lettera. I percorsi sono `flow` dell'API, così indietro, chiusura e toast sono quelli dell'app;
 `resize`, `shareFile`, `objUrl`, `fileGet/filePut/fileDel`, `cloudUpload/Download/Remove` e `syncReady` si sostituiscono nei test.
 
-### 8.7 Note sulle voci (`js/note.js`)
+### 9.7 Note sulle voci (`js/note.js`)
 Una nota libera (≤ 200 caratteri, spazi e a capo normalizzati) su qualsiasi voce del diario tranne le visite e le voci nascoste;
 vive sulla voce (`note`, `noteBy` = nome del profilo di chi scrive) e passa da `touched` + `save`, quindi si sincronizza come
 la voce. Dove: in Oggi ogni riga del diario è toccabile sulla descrizione (`row` dell'API: `.row.tap`, target ≥ 44 px) e mostra
@@ -287,11 +301,11 @@ suggerimento in fondo al diario e, sempre, il pulsante "Tutto il diario" (`home`
 esistono voci più vecchie, tap su una voce → percorso `note`, anche a distanza di giorni. In Salute la scheda "Note" elenca
 le ultime 20 note dalla più recente ("e altre N" oltre) e "Scrivi una nota nel diario" apre lo stesso percorso `diario`. Il percorso `note` mostra la voce, una textarea con contatore, "Salva la nota" e,
 se esiste, "Togli la nota"; salva con `A.finish('save'|'clear')` (il `finish` dell'estensione aggiorna la voce e torna
-`false`, così app.js non crea una voce nuova); testo uguale → "Nessuna modifica". Il riepilogo per il pediatra (§8.4) aggiunge
+`false`, così app.js non crea una voce nuova); testo uguale → "Nessuna modifica". Il riepilogo per il pediatra (§9.4) aggiunge
 la sezione "Note" (data, ora, voce · testo, chi) con le note del periodo, riportate così come sono. Nessun consiglio.
 Esposto su `AlanExt.note` = {text, has, clean, set, all, recent(now, days), older, open, openDiary, more, typed, card}.
 
-### 8.8 Rumore bianco (`js/noise.js`)
+### 9.8 Rumore bianco (`js/noise.js`)
 Suono per la nanna generato nel telefono, senza file e senza rete. **Curva "Ventilatore"** (id `video`): `CURVE_VIDEO`, livello
 in dB a 1/6 di ottava da 20 Hz a 20 kHz, misurato dalla registrazione del video usato da Fabio e Ilaria (rumore gaussiano
 stazionario, due canali indipendenti, piatto fino a ~1 kHz con una gobba a 500–800 Hz, taglio netto sopra 1 kHz e discesa

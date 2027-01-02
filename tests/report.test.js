@@ -11,6 +11,8 @@ const d=(dd,hh,mm)=>new Date(2026,8,dd,hh,mm||0,0,0).getTime(); // settembre 202
   assert.ok(R&&typeof R.compute==='function'&&typeof R.text==='function','namespace AlanExt.report');
   S.settings.birth='2026-08-20';S.settings.name='Alan';
   const now=d(17,10,30); // gio 17/9/2026 10:30, 28 giorni di vita
+  /* le date del riepilogo portano l'anno quando non è quello di oggi: le regex qui sotto lo accettano,
+     così il test prova il testo e non il calendario di quando è stato scritto */
   let id=0;const ev=(o)=>{o.id='r'+(++id);o.who=o.who||'Fabio';S.events.push(o);return o;};
   // --- diario: due giorni completi (15 e 16), più voci di oggi e voci vecchie fuori dal periodo
   // pappe 15/9: biberon 100/120, 120, 90, rifiutato, 100 alle 21 (cronometrato), rifiutato alle 23
@@ -84,17 +86,17 @@ const d=(dd,hh,mm)=>new Date(2026,8,dd,hh,mm||0,0,0).getTime(); // settembre 202
   assert.ok(/Riepilogo del 17\/09\/2026 10:30 · ultimi 30 giorni \(dal 18\/8 al 16\/9\), 2 giorni con il diario/.test(t),t);
   ['MISURE','PAPPE','CACCA','TEMPERATURE','MEDICINE','VISITE E VACCINI'].forEach(sec=>assert.ok(t.indexOf('\n'+sec+'\n')>=0,'sezione '+sec));
   ['SONNO','PIANTI','CAMBI'].forEach(sec=>assert.ok(t.indexOf('\n'+sec+'\n')<0,'sezione '+sec+' dismessa'));
-  assert.ok(/mer 16\/9 · 3 sett · 4,30 kg \(\d+°\) · 54,5 cm \(\d+°\)/.test(t),t);
-  assert.ok(/gio 3\/9 · 2 sett · 3,90 kg \(\d+°\) · 52,5 cm/.test(t));
+  assert.ok(/mer 16\/9(?:\/2026)? · 3 sett · 4,30 kg \(\d+°\) · 54,5 cm \(\d+°\)/.test(t),t);
+  assert.ok(/gio 3\/9(?:\/2026)? · 2 sett · 3,90 kg \(\d+°\) · 52,5 cm/.test(t));
   assert.ok(/Ultimo peso: \+400 g in 13 giorni/.test(t));
   assert.ok(/Pappe al giorno: 4 \(in tutto 8\)/.test(t));assert.ok(/Latte al biberon al giorno: 425 ml/.test(t));assert.ok(/Per biberon: 106 ml, su 8 biberon/.test(t));
   assert.ok(!/seno/.test(t));assert.ok(/Intervallo medio: 4 h 20/.test(t));assert.ok(/Biberon rifiutati: 2/.test(t));
   assert.ok(/Cacca al giorno: 1,5 \(in tutto 3\)/.test(t),'cacca: '+t);
   assert.ok(/Poca \/ normale \/ tanta: 1 \/ 0 \/ 2/.test(t),'quantità cacca: '+t);
-  assert.ok(/gio 17\/9 08:00: 36,8 °C\nmer 16\/9 20:00: 37,2 °C\nLa più alta: 37,2 °C\./.test(t),t);
-  assert.ok(/Vitamina D: 3 volte, l'ultima gio 17\/9\nParacetamolo: 1 volta, l'ultima mer 16\/9/.test(t));
-  assert.ok(/Fatte:\ngio 10\/9: Bilancio di salute · Bilancio 1° mese · Studio dott\. Rossi/.test(t));
-  assert.ok(/In programma:\nmar 20\/10 09:00: Vaccino · ASL · esavalente/.test(t),'titolo uguale al tipo non si ripete: '+t);
+  assert.ok(/gio 17\/9(?:\/2026)? 08:00: 36,8 °C\nmer 16\/9(?:\/2026)? 20:00: 37,2 °C\nLa più alta: 37,2 °C\./.test(t),t);
+  assert.ok(/Vitamina D: 3 volte, l'ultima gio 17\/9(?:\/2026)?\nParacetamolo: 1 volta, l'ultima mer 16\/9(?:\/2026)?/.test(t));
+  assert.ok(/Fatte:\ngio 10\/9(?:\/2026)?: Bilancio di salute · Bilancio 1° mese · Studio dott\. Rossi/.test(t));
+  assert.ok(/In programma:\nmar 20\/10(?:\/2026)? 09:00: Vaccino · ASL · esavalente/.test(t),'titolo uguale al tipo non si ripete: '+t);
   assert.ok(!/bene|troppo/i.test(t)&&!/normale/i.test(t.replace(/Poca \/ normale \/ tanta/g,'')),'nessun giudizio nel testo ("normale" solo come quantità della cacca)');
 
   // ================= schermata =================
